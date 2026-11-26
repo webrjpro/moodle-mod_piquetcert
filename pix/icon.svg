@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="gradPiquet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="gradGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <!-- Fundo do Certificado -->
+  <rect x="4" y="6" width="40" height="30" rx="3" fill="#ffffff" stroke="url(#gradPiquet)" stroke-width="2.5"/>
+  <rect x="8" y="10" width="32" height="22" rx="1.5" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+  <!-- Linhas de Texto -->
+  <line x1="12" y1="14" x2="28" y2="14" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/>
+  <line x1="12" y1="18" x2="36" y2="18" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="12" y1="22" x2="32" y2="22" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="12" y1="26" x2="24" y2="26" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Medalha / Selo com Fitas -->
+  <circle cx="34" cy="27" r="6" fill="url(#gradGold)" stroke="#ffffff" stroke-width="1.5"/>
+  <path d="M31 32 L29 42 L34 39 L39 42 L37 32 Z" fill="url(#gradGold)"/>
+</svg>

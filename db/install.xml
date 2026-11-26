@@ -1,0 +1,228 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<XMLDB xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" PATH="mod/piquetcert/db" VERSION="20261001" COMMENT="XMLDB file for Moodle mod_piquetcert" xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
+  <TABLES>
+    <TABLE NAME="piquetcert" COMMENT="Instâncias de Certificado e Diploma Oficial">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="intro" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="introformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="source_mode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="category" SEQUENCE="false" COMMENT="category|course" />
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="Categoria de cursos vinculada" />
+        <FIELD NAME="selected_courses" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="IDs dos cursos selecionados separados por virgula" />
+        <FIELD NAME="exclude_keywords" TYPE="char" LENGTH="255" NOTNULL="false" DEFAULT="secretaria, suporte, avisos, boas-vindas, coordenação" SEQUENCE="false" COMMENT="Palavras-chave a excluir do historico" />
+        <FIELD NAME="frame_template" TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="classic_gold" SEQUENCE="false" />
+        <FIELD NAME="institution_name" TYPE="char" LENGTH="255" NOTNULL="false" DEFAULT="Plataforma Lumen10 Tecnoeducacional" SEQUENCE="false" />
+        <FIELD NAME="institution_sub" TYPE="char" LENGTH="255" NOTNULL="false" DEFAULT="Programa de Capacitação e Pós-Graduação" SEQUENCE="false" />
+        <FIELD NAME="main_title" TYPE="char" LENGTH="100" NOTNULL="true" DEFAULT="CERTIFICADO" SEQUENCE="false" />
+        <FIELD NAME="text_frente" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="legal_accreditation" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="legal_registration_law" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="legal_declaration" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="book_number" TYPE="char" LENGTH="50" NOTNULL="false" DEFAULT="01" SEQUENCE="false" />
+        <FIELD NAME="page_number" TYPE="char" LENGTH="50" NOTNULL="false" DEFAULT="01" SEQUENCE="false" />
+        <FIELD NAME="city" TYPE="char" LENGTH="100" NOTNULL="false" DEFAULT="Rio de Janeiro" SEQUENCE="false" />
+        <FIELD NAME="director_name" TYPE="char" LENGTH="255" NOTNULL="false" DEFAULT="Carlos Antonio de Oliveira Piquet" SEQUENCE="false" />
+        <FIELD NAME="director_role" TYPE="char" LENGTH="255" NOTNULL="false" DEFAULT="Diretor Geral" SEQUENCE="false" />
+        <FIELD NAME="secretary_name" TYPE="char" LENGTH="255" NOTNULL="false" DEFAULT="Secretaria Acadêmica" SEQUENCE="false" />
+        <FIELD NAME="secretary_role" TYPE="char" LENGTH="255" NOTNULL="false" DEFAULT="Secretária Acadêmica" SEQUENCE="false" />
+        <FIELD NAME="min_grade" TYPE="number" LENGTH="10" DECIMALS="2" NOTNULL="false" DEFAULT="7.00" SEQUENCE="false" />
+        <FIELD NAME="min_attendance" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="75" SEQUENCE="false" />
+        <FIELD NAME="custom_total_hours" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="tcc_title" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="tcc_concept" TYPE="char" LENGTH="50" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="certpolicy" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Manager-approved issuance rules and source baselines; NULL blocks new issuance" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="academicprogram" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Explicit institutional program; zero blocks new issuance" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="fk_course" TYPE="foreign" FIELDS="course" REFTABLE="course" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_course" UNIQUE="false" FIELDS="course" />
+        <INDEX NAME="idx_category" UNIQUE="false" FIELDS="categoryid" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="piquetcert_issues" COMMENT="Certificados e Diplomas gerados para os alunos">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="piquetcertid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="code" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="revokedat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="snapshotdata" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="register_number" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="fk_piquetcert" TYPE="foreign" FIELDS="piquetcertid" REFTABLE="piquetcert" REFFIELDS="id" />
+        <KEY NAME="fk_user" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_code" UNIQUE="true" FIELDS="code" COMMENT="Código de validação único" />
+        <INDEX NAME="idx_user_cert" UNIQUE="false" FIELDS="piquetcertid, userid" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="piquetcert_student_records" COMMENT="Notas lançadas pelo professor, TCC e CR do aluno">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="piquetcertid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="tcc_title" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="tcc_concept" TYPE="char" LENGTH="50" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="custom_grades" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON com notas individuais por matéria" />
+        <FIELD NAME="cr_calculated" TYPE="number" LENGTH="10" DECIMALS="2" NOTNULL="false" DEFAULT="0.00" SEQUENCE="false" COMMENT="Coeficiente de Rendimento calculado" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="fk_piquetcert_rec" TYPE="foreign" FIELDS="piquetcertid" REFTABLE="piquetcert" REFFIELDS="id" />
+        <KEY NAME="fk_user_rec" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_user_record" UNIQUE="true" FIELDS="piquetcertid, userid" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="piquetcert_holds" COMMENT="Security holds with immutable audit events">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="piquetcertid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Zero holds the entire certification" />
+        <FIELD NAME="active" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" />
+        <FIELD NAME="reason" TYPE="text" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="blockedby" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="releasedby" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="timereleased" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="certificate" TYPE="foreign" FIELDS="piquetcertid" REFTABLE="piquetcert" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="recipient" UNIQUE="false" FIELDS="piquetcertid,userid,active" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="piquetcert_program" COMMENT="Institutional certification lifecycle">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="enabled" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="createdby" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="formationkey" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="kind" TYPE="char" LENGTH="30" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="configdata" TYPE="text" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="unique0" UNIQUE="true" FIELDS="formationkey" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="piquetcert_authority" COMMENT="Institutional certification lifecycle">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="programid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="roleid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="authority" TYPE="char" LENGTH="30" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="unique0" UNIQUE="true" FIELDS="programid, userid, authority" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="piquetcert_request" COMMENT="Institutional certification lifecycle">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="programid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="piquetcertid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="previousissueid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="issueid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="reviewedby" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="registeredby" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="registeredat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="registrationkey" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="kind" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="reason" TYPE="text" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="decision" TYPE="text" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="metadata" TYPE="text" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="unique0" UNIQUE="true" FIELDS="registrationkey" />
+        <INDEX NAME="lookup0" UNIQUE="false" FIELDS="programid, userid, status" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="piquetcert_document" COMMENT="Institutional certification lifecycle">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="programid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="issueid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="via" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="previousissueid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="createdby" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="registeredby" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="issuedat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="registrationkey" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="certificatehash" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="transcripthash" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="metadata" TYPE="text" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="unique0" UNIQUE="true" FIELDS="issueid" />
+        <INDEX NAME="unique1" UNIQUE="true" FIELDS="programid, userid, via" />
+        <INDEX NAME="unique2" UNIQUE="true" FIELDS="registrationkey" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="piquetcert_audit" COMMENT="Institutional certification lifecycle">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="programid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="targetid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="requestid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="issueid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
+        <FIELD NAME="action" TYPE="char" LENGTH="60" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="beforestate" TYPE="char" LENGTH="30" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="afterstate" TYPE="char" LENGTH="30" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="prevhash" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="rowhash" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="ip" TYPE="char" LENGTH="45" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="metadata" TYPE="text" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="lookup0" UNIQUE="false" FIELDS="programid, id" />
+        <INDEX NAME="lookup1" UNIQUE="false" FIELDS="targetid, issueid" />
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>
