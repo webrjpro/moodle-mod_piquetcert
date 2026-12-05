@@ -1,42 +1,54 @@
 <?php
-// ==============================================================================
-// mod_piquetcert — Activity Settings Form (Formulário do Professor / Admin)
-// Plataforma Lumen10 Tecnoeducacional
-// ==============================================================================
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Certificate activity settings form.
+ *
+ * @package    mod_piquetcert
+ * @copyright  2026 Carlos Antonio de Oliveira Piquet <carlos.piquet2016@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot . '/course/moodleform_mod.php');
 
 class mod_piquetcert_mod_form extends moodleform_mod {
-
     public function definition() {
         global $DB, $CFG;
 
         $mform = $this->_form;
         $mform->addElement('header', 'academicregime', get_string('academicportal', 'mod_piquetcert'));
-        $academichelp = 'Defina o tipo de formação, a instituição e as autoridades responsáveis. Pós-graduação e diplomas seguem análise institucional; baixar um documento existente não cria uma nova emissão.';
+        $academichelp = get_string('academicregimehelp', 'mod_piquetcert');
         if (!empty($this->_cm->id)) {
-            $academichelp .= ' ' . html_writer::link(new moodle_url('/mod/piquetcert/academic.php', ['id' => $this->_cm->id]), 'Configurar formação, parcerias e nomeações');
+            $academichelp .= ' ' . html_writer::link(new moodle_url('/mod/piquetcert/academic.php', ['id' => $this->_cm->id]), get_string('configureacademic', 'mod_piquetcert'));
         } else {
-            $academichelp .= ' Salve a atividade para abrir a configuração institucional.';
+            $academichelp .= get_string('savebeforeconfigure', 'mod_piquetcert');
         }
         $mform->addElement('static', 'academicregimehelp', '', $academichelp);
 
-        // =====================================================================
-        // 1. GERAL
-        // =====================================================================
         $mform->addElement('header', 'general', get_string('general', 'form'));
 
         $mform->addElement('text', 'name', get_string('name'), ['size' => '64']);
         $mform->setType('name', PARAM_TEXT);
         $mform->addRule('name', null, 'required', null, 'client');
-        $mform->setDefault('name', 'Lumen10 Certificados');
+        $mform->setDefault('name', get_string('pluginname', 'mod_piquetcert'));
 
         $this->standard_intro_elements(get_string('description'));
 
-        // =====================================================================
-        // 2. ORIGEM DOS DADOS & SELEÇÃO DE CURSOS (HISTÓRICO ESCOLAR)
-        // =====================================================================
         $mform->addElement('header', 'source_section', get_string('source_section', 'mod_piquetcert'));
 
         $sourcemodes = [
@@ -48,13 +60,13 @@ class mod_piquetcert_mod_form extends moodleform_mod {
         $mform->setDefault('source_mode', 'category');
         $mform->addHelpButton('source_mode', 'source_mode', 'mod_piquetcert');
 
-        // Carregar categorias de cursos respeitando visibilidade e permissões do usuário
+        // Respect category visibility and user permissions.
         $categories = \core_course_category::make_categories_list();
-        $mform->addElement('select', 'categoryid', get_string('categoryid', 'mod_piquetcert'), [0 => 'Selecione uma categoria'] + $categories);
+        $mform->addElement('select', 'categoryid', get_string('categoryid', 'mod_piquetcert'), [0 => get_string('selectcategory', 'mod_piquetcert')] + $categories);
         $mform->setDefault('categoryid', 0);
         $mform->hideIf('categoryid', 'source_mode', 'eq', 'course');
 
-        // Preservar cursos já vinculados na instância atual para não perder seleção ao editar
+        // Preserve existing course selections while editing the activity.
         $existingselected = [];
         if (!empty($this->current->selected_courses)) {
             $rawselected = is_array($this->current->selected_courses)
@@ -63,7 +75,7 @@ class mod_piquetcert_mod_form extends moodleform_mod {
             $existingselected = array_values(array_filter(array_map('intval', $rawselected)));
         }
 
-        // Carregar cursos da plataforma filtrando cursos ocultos sem permissão de visualização
+        // Exclude hidden courses unless the current user can view them.
         $allcourses = $DB->get_records_sql("
             SELECT c.id, c.fullname, c.category, c.visible, cat.name as categoryname
             FROM {course} c
@@ -75,32 +87,31 @@ class mod_piquetcert_mod_form extends moodleform_mod {
         $course_options = [];
         foreach ($allcourses as $c) {
             $cid = (int)$c->id;
-            if (empty($c->visible) && !in_array($cid, $existingselected, true) &&
-                    !has_capability('moodle/course:viewhiddencourses', context_course::instance($cid))) {
+            if (
+                empty($c->visible) && !in_array($cid, $existingselected, true) &&
+                    !has_capability('moodle/course:viewhiddencourses', context_course::instance($cid))
+            ) {
                 continue;
             }
-            $catname = $categories[$c->category] ?? (!empty($c->categoryname) ? $c->categoryname : 'Sem categoria');
+            $catname = $categories[$c->category] ?? (!empty($c->categoryname) ? $c->categoryname : get_string('nocategory', 'mod_piquetcert'));
             $course_options[$cid] = "[{$catname}] " . format_string($c->fullname);
         }
 
-        // Campo de seleção de cursos específicos
         $mform->addElement('autocomplete', 'selected_courses', get_string('selected_courses', 'mod_piquetcert'), $course_options, [
             'multiple' => true,
-            'placeholder' => 'Clique para selecionar os módulos que devem sair no certificado...'
+            'placeholder' => get_string('selectmodules', 'mod_piquetcert'),
         ]);
         $mform->addHelpButton('selected_courses', 'selected_courses', 'mod_piquetcert');
         $mform->hideIf('selected_courses', 'source_mode', 'eq', 'course');
 
-        // Filtro de exclusão automática por palavras-chave
         $mform->addElement('text', 'exclude_keywords', get_string('exclude_keywords', 'mod_piquetcert'), ['size' => '64']);
         $mform->setType('exclude_keywords', PARAM_TEXT);
-        $mform->setDefault('exclude_keywords', 'secretaria, suporte, avisos, boas-vindas, coordenação, tutoria');
+        $mform->setDefault('exclude_keywords', get_string('excludedkeywordsdefault', 'mod_piquetcert'));
         $mform->addHelpButton('exclude_keywords', 'exclude_keywords', 'mod_piquetcert');
         $mform->hideIf('exclude_keywords', 'source_mode', 'eq', 'course');
 
-        // =====================================================================
         // 3. IDENTIDADE VISUAL & AS 5 MOLDURAS
-        // =====================================================================
+
         $mform->addElement('header', 'visual_identity', get_string('visual_identity', 'mod_piquetcert'));
 
         $frames = [
@@ -114,42 +125,35 @@ class mod_piquetcert_mod_form extends moodleform_mod {
         $mform->addElement('select', 'frame_template', get_string('frame_template', 'mod_piquetcert'), $frames);
         $mform->setDefault('frame_template', 'classic_gold');
 
-        // Upload Moldura Personalizada
         $mform->addElement('filemanager', 'custom_frame', get_string('custom_frame', 'mod_piquetcert'), null, [
             'subdirs' => 0,
             'maxbytes' => 15728640,
             'maxfiles' => 1,
-            'accepted_types' => ['.png', '.jpg', '.jpeg']
+            'accepted_types' => ['.png', '.jpg', '.jpeg'],
         ]);
         $mform->hideIf('custom_frame', 'frame_template', 'neq', 'custom');
 
-        // Upload Logo Esquerda
         $mform->addElement('filemanager', 'logo_left', get_string('logo_left', 'mod_piquetcert'), null, [
             'subdirs' => 0,
             'maxbytes' => 10485760,
             'maxfiles' => 1,
-            'accepted_types' => ['.png', '.jpg', '.jpeg']
+            'accepted_types' => ['.png', '.jpg', '.jpeg'],
         ]);
 
-        // Upload Logo Direita
         $mform->addElement('filemanager', 'logo_right', get_string('logo_right', 'mod_piquetcert'), null, [
             'subdirs' => 0,
             'maxbytes' => 10485760,
             'maxfiles' => 1,
-            'accepted_types' => ['.png', '.jpg', '.jpeg']
+            'accepted_types' => ['.png', '.jpg', '.jpeg'],
         ]);
 
-        // Upload Marca d'água
         $mform->addElement('filemanager', 'watermark', get_string('watermark', 'mod_piquetcert'), null, [
             'subdirs' => 0,
             'maxbytes' => 10485760,
             'maxfiles' => 1,
-            'accepted_types' => ['.png', '.jpg', '.jpeg']
+            'accepted_types' => ['.png', '.jpg', '.jpeg'],
         ]);
 
-        // =====================================================================
-        // 4. CONTEÚDO DA FRENTE (DIPLOMA OFICIAL)
-        // =====================================================================
         $mform->addElement('header', 'front_text_section', get_string('front_text_section', 'mod_piquetcert'));
 
         $mform->addElement('text', 'institution_name', get_string('institution_name', 'mod_piquetcert'), ['size' => '64']);
@@ -158,42 +162,38 @@ class mod_piquetcert_mod_form extends moodleform_mod {
 
         $mform->addElement('text', 'institution_sub', get_string('institution_sub', 'mod_piquetcert'), ['size' => '64']);
         $mform->setType('institution_sub', PARAM_TEXT);
-        $mform->setDefault('institution_sub', 'Escola Superior de Tecnologia e Formação Continuada');
+        $mform->setDefault('institution_sub', get_string('institutionsubdefault', 'mod_piquetcert'));
 
         $mform->addElement('text', 'main_title', get_string('main_title', 'mod_piquetcert'), ['size' => '32']);
         $mform->setType('main_title', PARAM_TEXT);
-        $mform->setDefault('main_title', 'CERTIFICADO');
+        $mform->setDefault('main_title', get_string('certificatetitledefault', 'mod_piquetcert'));
 
-        $default_texto_frente = "Certificamos que {NOME_ALUNO}, {NACIONALIDADE}, natural do Estado do {NATURALIDADE}, nascido(a) em {DATA_NASCIMENTO}, cédula de identidade RG nº {RG} {ORGAO_RG}, CPF nº {CPF}, concluiu com êxito e aproveitamento o curso de {CURSO}, com carga horária total de {CARGA_HORARIA} horas, nesta {INSTITUICAO}, estando apto(a) a gozar de todos os direitos e prerrogativas legais conferidas por esta certificação.";
+        $defaultfronttext = get_string('certificatebodydefault', 'mod_piquetcert');
 
         $mform->addElement('textarea', 'text_frente', get_string('text_frente', 'mod_piquetcert'), ['rows' => 5, 'cols' => 64]);
         $mform->setType('text_frente', PARAM_RAW);
-        $mform->setDefault('text_frente', $default_texto_frente);
+        $mform->setDefault('text_frente', $defaultfronttext);
         $mform->addHelpButton('text_frente', 'text_frente', 'mod_piquetcert');
 
         $mform->addElement('text', 'city', get_string('city', 'mod_piquetcert'), ['size' => '32']);
         $mform->setType('city', PARAM_TEXT);
         $mform->setDefault('city', 'Rio de Janeiro');
 
-        // Assinatura do Diretor
         $mform->addElement('text', 'director_name', get_string('director_name', 'mod_piquetcert'), ['size' => '64']);
         $mform->setType('director_name', PARAM_TEXT);
         $mform->setDefault('director_name', 'Carlos Antonio de Oliveira Piquet');
 
         $mform->addElement('text', 'director_role', get_string('director_role', 'mod_piquetcert'), ['size' => '64']);
         $mform->setType('director_role', PARAM_TEXT);
-        $mform->setDefault('director_role', 'Diretor Geral');
+        $mform->setDefault('director_role', get_string('directorroledefault', 'mod_piquetcert'));
 
         $mform->addElement('filemanager', 'signature_director', get_string('signature_director', 'mod_piquetcert'), null, [
             'subdirs' => 0,
             'maxbytes' => 5242880,
             'maxfiles' => 1,
-            'accepted_types' => ['.png', '.jpg', '.jpeg']
+            'accepted_types' => ['.png', '.jpg', '.jpeg'],
         ]);
 
-        // =====================================================================
-        // 5. HISTÓRICO ESCOLAR OFICIAL (VERSO DO CERTIFICADO)
-        // =====================================================================
         $mform->addElement('header', 'transcript_section', get_string('transcript_section', 'mod_piquetcert'));
 
         $mform->addElement('textarea', 'legal_accreditation', get_string('legal_accreditation', 'mod_piquetcert'), ['rows' => 3, 'cols' => 64]);
@@ -225,7 +225,9 @@ class mod_piquetcert_mod_form extends moodleform_mod {
         $mform->addElement('static', 'security_policy_note', '', get_string('policysettingsnote', 'mod_piquetcert'));
         if ($this->current->instance && has_capability('mod/piquetcert:configurepolicy', context_module::instance($this->current->coursemodule))) {
             $mform->addElement('static', 'security_policy_link', '', html_writer::link(
-                new moodle_url('/mod/piquetcert/policy.php', ['id' => $this->current->coursemodule]), get_string('policytitle', 'mod_piquetcert')));
+                new moodle_url('/mod/piquetcert/policy.php', ['id' => $this->current->coursemodule]),
+                get_string('policytitle', 'mod_piquetcert')
+            ));
         }
         $mform->setType('min_grade', PARAM_FLOAT);
         $mform->setDefault('min_grade', 7.00);
@@ -240,26 +242,23 @@ class mod_piquetcert_mod_form extends moodleform_mod {
         $mform->addElement('text', 'tcc_concept', get_string('tcc_concept', 'mod_piquetcert'), ['size' => '20']);
         $mform->setType('tcc_concept', PARAM_TEXT);
 
-        // Assinatura da Secretaria
         $mform->addElement('text', 'secretary_name', get_string('secretary_name', 'mod_piquetcert'), ['size' => '64']);
         $mform->setType('secretary_name', PARAM_TEXT);
-        $mform->setDefault('secretary_name', 'Secretaria de Registro Acadêmico');
+        $mform->setDefault('secretary_name', get_string('secretarynamedefault', 'mod_piquetcert'));
 
         $mform->addElement('text', 'secretary_role', get_string('secretary_role', 'mod_piquetcert'), ['size' => '64']);
         $mform->setType('secretary_role', PARAM_TEXT);
-        $mform->setDefault('secretary_role', 'Secretária Acadêmica');
+        $mform->setDefault('secretary_role', get_string('secretaryroledefault', 'mod_piquetcert'));
 
         $mform->addElement('filemanager', 'signature_secretary', get_string('signature_secretary', 'mod_piquetcert'), null, [
             'subdirs' => 0,
             'maxbytes' => 5242880,
             'maxfiles' => 1,
-            'accepted_types' => ['.png', '.jpg', '.jpeg']
+            'accepted_types' => ['.png', '.jpg', '.jpeg'],
         ]);
 
-        // Elementos padrão do Moodle (Grupos, Restrição de Acesso, Conclusão de Atividade)
         $this->standard_coursemodule_elements();
 
-        // Botões de Ação
         $this->add_action_buttons();
     }
 
@@ -276,7 +275,7 @@ class mod_piquetcert_mod_form extends moodleform_mod {
                 'watermark',
                 'custom_frame',
                 'signature_director',
-                'signature_secretary'
+                'signature_secretary',
             ];
 
             foreach ($fileareas as $area) {
@@ -301,13 +300,13 @@ class mod_piquetcert_mod_form extends moodleform_mod {
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
         if ($data['min_grade'] < 0 || $data['min_grade'] > 10) {
-            $errors['min_grade'] = 'Use a escala de 0 a 10.';
+            $errors['min_grade'] = get_string('gradevalidation', 'mod_piquetcert');
         }
         if ($data['min_attendance'] < 0 || $data['min_attendance'] > 100) {
-            $errors['min_attendance'] = 'Use uma porcentagem de 0 a 100.';
+            $errors['min_attendance'] = get_string('attendancevalidation', 'mod_piquetcert');
         }
         if ($data['custom_total_hours'] < 0) {
-            $errors['custom_total_hours'] = 'Informe uma carga horária positiva.';
+            $errors['custom_total_hours'] = get_string('hoursvalidation', 'mod_piquetcert');
         }
         return $errors;
     }

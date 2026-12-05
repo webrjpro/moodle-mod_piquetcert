@@ -1,0 +1,36 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+    
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+    @template mod_piquetcert/grade_student
+    @copyright 2026 Carlos Antonio de Oliveira Piquet
+    @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Lumen10 Certificates grade student view.
+
+    Example context (json):
+    {}
+}}
+<div class="container py-3 pc-grade-entry"><div class="card p-4 mb-4">
+    <header><span class="badge bg-primary">{{#str}} certificationreport, mod_piquetcert {{/str}}</span><h2>{{#str}} studenttranscript, mod_piquetcert, {{studentname}} {{/str}}</h2><p>{{#str}} gradinginstructions, mod_piquetcert {{/str}}</p><p>{{#str}} currentaverage, mod_piquetcert {{/str}} <strong id="cr-display" data-pending="{{#str}} averagepending, mod_piquetcert {{/str}}">{{average}}</strong></p></header>
+    <form method="post" action="{{url}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        <div class="row g-3 my-3"><div class="col-md-9"><label for="pc-tcc" class="form-label">{{#str}} tcc_title, mod_piquetcert {{/str}}</label><textarea id="pc-tcc" name="tcc_title" class="form-control" rows="2">{{tcc}}</textarea></div><div class="col-md-3"><label for="pc-concept" class="form-label">{{#str}} tcc_concept, mod_piquetcert {{/str}}</label><input id="pc-concept" type="text" name="tcc_concept" class="form-control" value="{{concept}}"></div></div>
+        <h3>{{#str}} coursesubjects, mod_piquetcert {{/str}}</h3>
+        <div class="table-responsive"><table class="table table-hover"><thead><tr><th scope="col">{{#str}} subjectmodule, mod_piquetcert {{/str}}</th><th scope="col">{{#str}} coursehours, mod_piquetcert {{/str}}</th><th scope="col">{{#str}} studentgrade, mod_piquetcert {{/str}}</th><th scope="col">{{#str}} teacherqualification, mod_piquetcert {{/str}}</th></tr></thead><tbody>
+            {{#subjects}}<tr><th scope="row"><label for="pc-grade-{{index}}">{{name}}</label></th><td>{{hours}}</td><td><input id="pc-grade-{{index}}" type="text" name="grades[{{index}}]" class="form-control grade-input" data-ch="{{hours}}" value="{{grade}}" inputmode="decimal"></td><td>{{teacher}}</td></tr>{{/subjects}}
+        </tbody><tfoot><tr><th scope="row">{{#str}} totalhours, mod_piquetcert {{/str}}</th><td>{{hours}}</td><td colspan="2">{{#str}} weightedaverage, mod_piquetcert {{/str}}</td></tr></tfoot></table></div>
+        <div class="d-flex justify-content-between mt-3"><a href="{{backurl}}" class="btn btn-outline-secondary">{{#str}} backtodashboard, mod_piquetcert {{/str}}</a><button type="submit" class="btn btn-primary">{{#str}} savegrades, mod_piquetcert {{/str}}</button></div>
+    </form>
+</div></div>

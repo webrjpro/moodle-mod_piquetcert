@@ -1,4 +1,27 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Lumen10 Certificates classes output dashboard.
+ *
+ * @package    mod_piquetcert
+ * @copyright  2026 Carlos Antonio de Oliveira Piquet <carlos.piquet2016@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 namespace mod_piquetcert\output;
 
 defined('MOODLE_INTERNAL') || die();
@@ -34,8 +57,16 @@ final class dashboard {
         $total = count_enrolled_users($context, 'mod/piquetcert:receiveissue', 0, true);
         $pagesize = 50;
         $page = min(max(0, $page), max(0, (int)ceil($total / $pagesize) - 1));
-        $students = get_enrolled_users($context, 'mod/piquetcert:receiveissue', 0, 'u.*',
-            'u.firstname ASC, u.lastname ASC, u.id ASC', $page * $pagesize, $pagesize, true);
+        $students = get_enrolled_users(
+            $context,
+            'mod/piquetcert:receiveissue',
+            0,
+            'u.*',
+            'u.firstname ASC, u.lastname ASC, u.id ASC',
+            $page * $pagesize,
+            $pagesize,
+            true
+        );
         $counts = ['ready' => 0, 'pending' => 0, 'issued' => 0, 'revoked' => 0];
         $rows = [];
         $program = \mod_piquetcert\academic_registry::program($certificate);
@@ -47,7 +78,7 @@ final class dashboard {
             $issue = issuance::existing($certificate, $student->id);
             $pending = self::pending($certificate, $student->id, $issue);
             if (!$issue && $program && !$isauto) {
-                $pending[] = 'A liberação depende de solicitação, análise e registro institucional.';
+                $pending[] = get_string('institutionalreleasepending', 'mod_piquetcert');
             }
             $state = $issue && !empty($issue->revokedat) ? 'revoked' :
                 ($pending ? 'pending' : ($issue ? 'issued' : 'ready'));
@@ -73,14 +104,18 @@ final class dashboard {
             'students' => $rows, 'hasstudents' => (bool)$rows, 'total' => $total, 'pagecount' => count($rows),
             'readycount' => $counts['ready'], 'pendingcount' => $counts['pending'],
             'issuedcount' => $counts['issued'], 'revokedcount' => $counts['revoked'],
-            'pagination' => $OUTPUT->paging_bar($total, $page, $pagesize,
-                new \moodle_url('/mod/piquetcert/view.php', $base + ['tab' => 'manage'])),
+            'pagination' => $OUTPUT->paging_bar(
+                $total,
+                $page,
+                $pagesize,
+                new \moodle_url('/mod/piquetcert/view.php', $base + ['tab' => 'manage'])
+            ),
         ];
     }
 
     private static function pending($certificate, int $userid, $issue, ?array $requirements = null): array {
-        if ($issue && ($document=\mod_piquetcert\academic_registry::for_issue((int)$issue->id)) && $document->status!=='issued') {
-            return [get_string('academicstatus_'.$document->status,'mod_piquetcert')];
+        if ($issue && ($document = \mod_piquetcert\academic_registry::for_issue((int)$issue->id)) && $document->status !== 'issued') {
+            return [get_string('academicstatus_' . $document->status, 'mod_piquetcert')];
         }
         try {
             issuance::require_recipient($certificate, $userid);
@@ -94,8 +129,10 @@ final class dashboard {
                 return [];
             }
             if ($requirements !== null) {
-                return array_values(array_map(fn($check) => $check['detail'],
-                    array_filter($requirements, fn($check) => $check['required'] && !$check['passed'])));
+                return array_values(array_map(
+                    fn($check) => $check['detail'],
+                    array_filter($requirements, fn($check) => $check['required'] && !$check['passed'])
+                ));
             }
             return issuance::pending($certificate, $userid);
         } catch (\moodle_exception $e) {
@@ -118,17 +155,21 @@ final class dashboard {
             }
         }
         $pending = self::pending($certificate, $userid, $issue, $checks);
-        $program=\mod_piquetcert\academic_registry::program($certificate);
-        $institutional=!$issue && $program && !in_array($program->kind,\mod_piquetcert\academic_registry::AUTO,true);
-        if ($institutional) { $pending[]='Solicite seu documento no portal institucional. A Secretaria precisa analisar e registrar a liberação.'; }
+        $program = \mod_piquetcert\academic_registry::program($certificate);
+        $institutional = !$issue && $program && !in_array($program->kind, \mod_piquetcert\academic_registry::AUTO, true);
+        if ($institutional) {
+            $pending[] = get_string('requestinstitutionaldocument', 'mod_piquetcert');
+        }
         $required = array_filter($checks, fn($check) => $check['required']);
         $met = count(array_filter($required, fn($check) => $check['passed']));
         $state = $issue && !empty($issue->revokedat) ? 'revoked' :
             ($pending ? 'pending' : ($issue ? 'issued' : 'ready'));
         $lessons = [];
         foreach (get_fast_modinfo($course)->get_instances_of('aulaonline') as $lesson) {
-            if ($lesson->uservisible && $lesson->url &&
-                    has_capability('mod/aulaonline:view', \context_module::instance($lesson->id))) {
+            if (
+                $lesson->uservisible && $lesson->url &&
+                    has_capability('mod/aulaonline:view', \context_module::instance($lesson->id))
+            ) {
                 $lessons[] = ['name' => format_string($lesson->name), 'url' => $lesson->url->out(false)];
             }
             if (count($lessons) >= 3) {
@@ -138,10 +179,10 @@ final class dashboard {
         return [
             'studentname' => fullname($USER), 'state' => $state,
             'institutional' => $institutional,
-            'status' => $institutional?'Tramitação institucional':get_string('dashboard' . $state, 'mod_piquetcert'),
-            'statetitle' => $institutional?'Acompanhe a liberação do seu documento':get_string('dashboardtitle' . $state, 'mod_piquetcert'),
-            'statedetail' => $institutional?'A conclusão acadêmica permite solicitar a conferência. A entrega depende da instituição responsável.':get_string('dashboarddetail' . $state, 'mod_piquetcert'),
-            'eligible' => !$pending && ($issue || (($program=\mod_piquetcert\academic_registry::program($certificate)) && in_array($program->kind,\mod_piquetcert\academic_registry::AUTO,true))), 'reasons' => $pending, 'haspending' => (bool)$pending,
+            'status' => $institutional ? get_string('institutionalprocessing', 'mod_piquetcert') : get_string('dashboard' . $state, 'mod_piquetcert'),
+            'statetitle' => $institutional ? get_string('trackdocumentrelease', 'mod_piquetcert') : get_string('dashboardtitle' . $state, 'mod_piquetcert'),
+            'statedetail' => $institutional ? get_string('institutionaldeliverydetail', 'mod_piquetcert') : get_string('dashboarddetail' . $state, 'mod_piquetcert'),
+            'eligible' => !$pending && ($issue || (($program = \mod_piquetcert\academic_registry::program($certificate)) && in_array($program->kind, \mod_piquetcert\academic_registry::AUTO, true))), 'reasons' => $pending, 'haspending' => (bool)$pending,
             'requirements' => $checks, 'hasrequirements' => (bool)$checks,
             'met' => $met, 'required' => count($required), 'hasrequired' => (bool)$required,
             'progress' => $required ? (int)round(100 * $met / count($required)) : 0,

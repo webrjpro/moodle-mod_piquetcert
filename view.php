@@ -1,8 +1,27 @@
 <?php
-// ==============================================================================
-// mod_piquetcert — View Page (Interface do Aluno & Painel em Lote do Professor)
-// Plataforma Lumen10 Tecnoeducacional
-// ==============================================================================
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Certificate activity dashboard and authorised downloads.
+ *
+ * @package    mod_piquetcert
+ * @copyright  2026 Carlos Antonio de Oliveira Piquet <carlos.piquet2016@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
 
@@ -18,27 +37,25 @@ require_login($course, true, $cm);
 $context = context_module::instance($cm->id);
 require_capability('mod/piquetcert:view', $context);
 
-$is_teacher = has_capability('mod/piquetcert:manage', $context);
+piquetcert_view($piquetcert, $course, $cm, $context);
 
-// =============================================================================
-// PROCESSAMENTO DE AÇÕES DE DOWNLOAD
-// =============================================================================
+$is_teacher = has_capability('mod/piquetcert:manage', $context);
 
 // 1. Download do Certificado Individual do Aluno
 if ($action === 'download') {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') { throw new invalid_parameter_exception('Use the certificate issuance form'); }
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        throw new invalid_parameter_exception('Use the certificate issuance form');
+    }
     require_sesskey();
     \mod_piquetcert\pdf_generator::generate($piquetcert, $course, $USER->id, 'D');
     exit();
 }
 
-// 2. Pré-visualização do Administrador / Professor
 if ($action === 'preview' && $is_teacher) {
     \mod_piquetcert\pdf_generator::generate($piquetcert, $course, $USER->id, 'I', true);
     exit();
 }
 
-// 3. Download do Certificado de um Aluno Específico pelo Professor
 if ($action === 'viewuser' && $is_teacher) {
     require_sesskey();
     $target_uid = required_param('userid', PARAM_INT);
@@ -51,7 +68,9 @@ if ($action === 'viewuser' && $is_teacher) {
 
 // 4. Download em Lote em Arquivo .ZIP
 if ($action === 'bulk_zip' && $is_teacher) {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') { throw new invalid_parameter_exception('Use the certificate issuance form'); }
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        throw new invalid_parameter_exception('Use the certificate issuance form');
+    }
     require_sesskey();
     $single_user = optional_param('single_user', 0, PARAM_INT);
     if ($single_user) {
@@ -59,8 +78,8 @@ if ($action === 'bulk_zip' && $is_teacher) {
         exit();
     }
     $selected_users = optional_param_array('selected_users', [], PARAM_INT);
-    
-    // Se nenhum aluno específico foi marcado ou se clicou em baixar tudo, selecionar todos os alunos inscritos
+
+    // The download-all action selects all eligible enrolled recipients.
     if (optional_param('download_all', 0, PARAM_INT)) {
         $enrolled = get_enrolled_users($context, 'mod/piquetcert:receiveissue');
         $selected_users = array_keys($enrolled);
@@ -70,9 +89,6 @@ if ($action === 'bulk_zip' && $is_teacher) {
     exit();
 }
 
-// =============================================================================
-// RENDERIZAÇÃO DA PÁGINA WEB
-// =============================================================================
 $PAGE->set_url('/mod/piquetcert/view.php', ['id' => $cm->id, 'tab' => $tab]);
 $PAGE->set_title(format_string($piquetcert->name));
 $PAGE->set_heading(format_string($course->fullname));

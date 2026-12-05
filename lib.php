@@ -1,14 +1,33 @@
 <?php
-// ==============================================================================
-// mod_piquetcert — Core Library Callbacks & Functions
-// Plataforma Lumen10 Tecnoeducacional
-// ==============================================================================
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Activity callbacks, student data and transcript services.
+ *
+ * @package    mod_piquetcert
+ * @copyright  2026 Carlos Antonio de Oliveira Piquet <carlos.piquet2016@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->libdir . '/filelib.php');
 
 /**
- * Adiciona uma nova instância de piquetcert
+ * Add a certificate activity instance.
  */
 function piquetcert_add_instance($data, $mform) {
     global $DB;
@@ -24,10 +43,8 @@ function piquetcert_add_instance($data, $mform) {
         }
     }
 
-    // Inserir registro no banco
     $id = $DB->insert_record('piquetcert', $data);
 
-    // Salvar arquivos anexados (Logos, assinaturas, moldura, marca d'água)
     $context = context_module::instance($data->coursemodule);
     piquetcert_save_files($data, $context);
 
@@ -35,7 +52,7 @@ function piquetcert_add_instance($data, $mform) {
 }
 
 /**
- * Atualiza uma instância existente de piquetcert
+ * Update a certificate activity instance.
  */
 function piquetcert_update_instance($data, $mform) {
     global $DB;
@@ -52,7 +69,6 @@ function piquetcert_update_instance($data, $mform) {
 
     $DB->update_record('piquetcert', $data);
 
-    // Atualizar arquivos
     $context = context_module::instance($data->coursemodule);
     piquetcert_save_files($data, $context);
 
@@ -60,7 +76,7 @@ function piquetcert_update_instance($data, $mform) {
 }
 
 /**
- * Salva rascunhos de arquivos nas áreas permanentes do Moodle
+ * Save uploaded draft files in permanent Moodle file areas.
  */
 function piquetcert_save_files($data, $context) {
     global $USER;
@@ -70,17 +86,25 @@ function piquetcert_save_files($data, $context) {
         'watermark',
         'custom_frame',
         'signature_director',
-        'signature_secretary'
+        'signature_secretary',
     ];
 
     foreach ($fileareas as $area) {
         if (isset($data->$area)) {
-            $draftfiles = get_file_storage()->get_area_files(context_user::instance($USER->id)->id,
-                'user', 'draft', (int)$data->$area, 'id', false);
+            $draftfiles = get_file_storage()->get_area_files(
+                context_user::instance($USER->id)->id,
+                'user',
+                'draft',
+                (int)$data->$area,
+                'id',
+                false
+            );
             foreach ($draftfiles as $file) {
                 $info = $file->get_imageinfo();
-                if (!$file->is_valid_image() || !in_array($file->get_mimetype(), ['image/png', 'image/jpeg'], true) ||
-                        !$info || $info['width'] * $info['height'] > 40000000 || $file->get_filesize() > 15728640) {
+                if (
+                    !$file->is_valid_image() || !in_array($file->get_mimetype(), ['image/png', 'image/jpeg'], true) ||
+                        !$info || $info['width'] * $info['height'] > 40000000 || $file->get_filesize() > 15728640
+                ) {
                     throw new moodle_exception('invalidimage', 'mod_piquetcert');
                 }
             }
@@ -97,7 +121,7 @@ function piquetcert_save_files($data, $context) {
 }
 
 /**
- * Exclui uma instância de piquetcert
+ * Delete an activity only when official records can be preserved.
  */
 function piquetcert_delete_instance($id) {
     global $DB;
@@ -106,10 +130,12 @@ function piquetcert_delete_instance($id) {
     }
     // Ordinary course/activity deletion must not destroy issued official records.
     // An approved Moodle privacy request is the separate, audited erasure workflow.
-    if ($DB->record_exists('piquetcert_request', ['piquetcertid' => $id]) ||
+    if (
+        $DB->record_exists('piquetcert_request', ['piquetcertid' => $id]) ||
             $DB->record_exists('piquetcert_issues', ['piquetcertid' => $id]) ||
             $DB->record_exists('piquetcert_student_records', ['piquetcertid' => $id]) ||
-            $DB->record_exists('piquetcert_holds', ['piquetcertid' => $id])) {
+            $DB->record_exists('piquetcert_holds', ['piquetcertid' => $id])
+    ) {
         throw new moodle_exception('retainedofficialrecords', 'mod_piquetcert');
     }
 
@@ -128,7 +154,7 @@ function piquetcert_delete_instance($id) {
 }
 
 /**
- * Recursos suportados pelo Moodle
+ * Report supported Moodle features.
  */
 function piquetcert_supports($feature) {
     switch ($feature) {
@@ -148,7 +174,7 @@ function piquetcert_supports($feature) {
 }
 
 /**
- * Servir arquivos anexados (Logos, Assinaturas, Molduras)
+ * Serve uploaded logos, signature images and frames.
  */
 function piquetcert_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     if ($context->contextlevel != CONTEXT_MODULE) {
@@ -163,7 +189,7 @@ function piquetcert_pluginfile($course, $cm, $context, $filearea, $args, $forced
         'watermark',
         'custom_frame',
         'signature_director',
-        'signature_secretary'
+        'signature_secretary',
     ];
 
     if (!in_array($filearea, $validareas, true)) {
@@ -189,14 +215,14 @@ function piquetcert_pluginfile($course, $cm, $context, $filearea, $args, $forced
 }
 
 /**
- * Helper: Obtém ou cria o registro de emissão com código hash único
+ * Get or create the unique certificate issuance record.
  */
 function piquetcert_get_or_create_issue($piquetcert, $userid) {
     return \mod_piquetcert\issuance::get_or_create($piquetcert, (int)$userid);
 }
 
 /**
- * Helper: Busca dados civis completos do aluno (Moodle core + Profile fields)
+ * Read student identity data from core and custom profile fields.
  */
 function piquetcert_get_student_data($userid) {
     global $DB;
@@ -207,21 +233,19 @@ function piquetcert_get_student_data($userid) {
     $data->id = $user->id;
     $data->fullname = fullname($user);
     $data->email = $user->email;
-    $data->city = !empty($user->city) ? $user->city : 'Não informado';
-    $data->country = !empty($user->country) ? get_string($user->country, 'countries') : 'Não informado';
+    $data->city = !empty($user->city) ? $user->city : get_string('notprovided', 'mod_piquetcert');
+    $data->country = !empty($user->country) ? get_string($user->country, 'countries') : get_string('notprovided', 'mod_piquetcert');
     $data->department = !empty($user->department) ? $user->department : '';
     $data->institution = !empty($user->institution) ? $user->institution : '';
 
-    // Valores padrão de perfil
-    $data->cpf = 'Não informado';
-    $data->rg = 'Não informado';
-    $data->orgao_rg = 'Não informado';
-    $data->data_nascimento = 'Não informada';
-    $data->nacionalidade = 'Não informada';
-    $data->naturalidade = 'Não informado';
-    $data->estado = 'Não informado';
+    $data->cpf = get_string('notprovided', 'mod_piquetcert');
+    $data->rg = get_string('notprovided', 'mod_piquetcert');
+    $data->orgao_rg = get_string('notprovided', 'mod_piquetcert');
+    $data->data_nascimento = get_string('notprovided', 'mod_piquetcert');
+    $data->nacionalidade = get_string('notprovided', 'mod_piquetcert');
+    $data->naturalidade = get_string('notprovided', 'mod_piquetcert');
+    $data->estado = get_string('notprovided', 'mod_piquetcert');
 
-    // Buscar campos de perfil personalizados se configurados no Moodle
     $customfields = $DB->get_records_sql("
         SELECT f.shortname, d.data
         FROM {user_info_field} f
@@ -242,21 +266,19 @@ function piquetcert_get_student_data($userid) {
 }
 
 /**
- * Helper: Busca o Histórico de Disciplinas, Notas e Cargas Horárias
- * Se source_mode == 'category', busca todos os cursos da categoria!
- * Se source_mode == 'course', busca os módulos/disciplinas deste curso!
+ * Read transcript subjects, grades and workloads.
+ * Category mode reads the selected category courses.
+ * Course mode reads grade items from the current course.
  */
 function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int $year = null) {
     global $DB;
 
     $items = [];
-    $total_ch = 0;
+    $totalhours = 0;
 
-    // Palavras-chave a ignorar automaticamente (ex: secretarias, avisos, boas-vindas) com suporte UTF-8
-    $raw_keywords = !empty($piquetcert->exclude_keywords) ? $piquetcert->exclude_keywords : 'secretaria, suporte, avisos, boas-vindas, coordenação, tutoria';
+    $raw_keywords = !empty($piquetcert->exclude_keywords) ? $piquetcert->exclude_keywords : get_string('excludedkeywordsdefault', 'mod_piquetcert');
     $keywords = array_filter(array_map('trim', explode(',', \core_text::strtolower($raw_keywords))));
 
-    // Cursos selecionados explicitamente
     $selected_ids = [];
     if (!empty($piquetcert->selected_courses)) {
         $selected_ids = array_filter(array_map('intval', explode(',', $piquetcert->selected_courses)));
@@ -267,13 +289,11 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
     $maincourse = null;
 
     if ($piquetcert->source_mode === 'selected' || (!empty($selected_ids) && $piquetcert->source_mode === 'category')) {
-        // Modo 1: Cursos / Módulos Específicos Selecionados pelo Professor
         if (!empty($selected_ids)) {
             [$insql, $params] = $DB->get_in_or_equal($selected_ids);
             $courses_to_process = $DB->get_records_select('course', "id $insql", $params, 'sortorder ASC, fullname ASC');
         }
     } else if ($piquetcert->source_mode === 'category' && !empty($piquetcert->categoryid)) {
-        // Modo 2: Todos os Cursos da Categoria (com filtro de exclusão por palavras-chave)
         $all_cat_courses = $DB->get_records('course', ['category' => $piquetcert->categoryid], 'sortorder ASC, fullname ASC');
         foreach ($all_cat_courses as $c) {
             if ($c->id == SITEID) {
@@ -299,7 +319,7 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
     if (!empty($courses_to_process)) {
         $coursehours = \mod_piquetcert\course_hours::read($courses_to_process);
 
-        // Pré-carregar categorias, itens finais de nota e notas do aluno em lote (sem consultas N+1)
+        // Preload categories, grade items and student grades in batches.
         $catids = array_values(array_unique(array_filter(array_map(static fn($c) => (int)$c->category, $courses_to_process))));
         $categories = $catids ? $DB->get_records_list('course_categories', 'id', $catids) : [];
 
@@ -338,12 +358,11 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
             }
 
             $ch = $coursehours[$c->id];
-            $total_ch += $ch;
+            $totalhours += $ch;
 
-            // Buscar professor titular do curso (limitado a 1 registro para evitar hidratação excessiva)
             $context = context_course::instance($c->id);
             $teachers = get_enrolled_users($context, 'moodle/course:update', 0, 'u.*', null, 0, 1);
-            $teacher_name = 'Não informado';
+            $teacher_name = get_string('notprovided', 'mod_piquetcert');
             if (!empty($teachers)) {
                 $first_t = reset($teachers);
                 $teacher_name = fullname($first_t);
@@ -360,7 +379,6 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
             $items[] = $item;
         }
     } else if ($piquetcert->source_mode === 'course') {
-        // Modo 3: Por Curso Único (Puxa os módulos/disciplinas e notas do livro de notas em lote)
         $maincourse = get_course($courseid);
         $coursecat = $maincourse->category ? ($DB->get_record('course_categories', ['id' => $maincourse->category]) ?: null) : null;
         if ($coursecat) {
@@ -401,7 +419,7 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
                     $config = $activity ? \mod_lumen10tcc\config::decode($activity->config) : [];
                     $ch = (float)($config['workloadhours'] ?? 0);
                 }
-                $total_ch += $ch;
+                $totalhours += $ch;
 
                 $item = new stdClass();
                 $item->name = $itemname;
@@ -409,13 +427,12 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
                 $item->turma = $courseturma;
                 $item->nota = $finalgrade;
                 $item->gradevalue = $gradevalue;
-                $item->professor = 'Não informado';
+                $item->professor = get_string('notprovided', 'mod_piquetcert');
                 $items[] = $item;
             }
         }
     }
 
-    // Se a tabela ainda estiver vazia (ex: sem outras disciplinas vinculadas):
     if (empty($items)) {
         $course = $maincourse ?? $DB->get_record('course', ['id' => $courseid]);
         if ($course) {
@@ -425,11 +442,11 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
             if ($ch <= 0 && !empty($piquetcert->custom_total_hours)) {
                 $ch = (float)$piquetcert->custom_total_hours;
             }
-            $total_ch = $ch;
+            $totalhours = $ch;
 
             $context = context_course::instance($course->id);
             $teachers = get_enrolled_users($context, 'moodle/course:update', 0, 'u.*', null, 0, 1);
-            $teacher_name = 'Não informado';
+            $teacher_name = get_string('notprovided', 'mod_piquetcert');
             if (!empty($teachers)) {
                 $first_t = reset($teachers);
                 $teacher_name = fullname($first_t);
@@ -439,12 +456,12 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
             $gradevalue = null;
             $gradeitem = $DB->get_record('grade_items', [
                 'courseid' => $course->id,
-                'itemtype' => 'course'
+                'itemtype' => 'course',
             ]);
             if ($gradeitem) {
                 $grade = $DB->get_record('grade_grades', [
                     'itemid' => $gradeitem->id,
-                    'userid' => $userid
+                    'userid' => $userid,
                 ]);
                 $gradevalue = \mod_piquetcert\academic::grade($grade, $gradeitem);
                 $finalgrade = \mod_piquetcert\academic::format($gradevalue);
@@ -463,15 +480,15 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
         }
     }
 
-    // Se houver carga horária fixa configurada no painel, usá-la no total
-    if ($piquetcert->source_mode === 'course' && $total_ch <= 0) {
+    // A configured workload overrides the total only.
+    if ($piquetcert->source_mode === 'course' && $totalhours <= 0) {
         $course = $maincourse ?? get_course($courseid);
         $maincourse = $course;
         $hours = \mod_piquetcert\course_hours::read([$course]);
-        $total_ch = $hours[$courseid];
+        $totalhours = $hours[$courseid];
     }
     if (!empty($piquetcert->custom_total_hours)) {
-        $total_ch = $piquetcert->custom_total_hours;
+        $totalhours = $piquetcert->custom_total_hours;
     }
 
     $courseids = $courses_to_process ? array_keys($courses_to_process) : [$courseid];
@@ -481,9 +498,28 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
 
     return [
         'items' => $items,
-        'total_ch' => $total_ch,
+        'total_ch' => $totalhours,
         'turma_label' => \mod_piquetcert\academic::category($categoryid, $year, $preloadedcat)['label'],
         'weighted_average' => \mod_piquetcert\academic::weighted($items),
         'tcc' => \mod_piquetcert\academic::tcc($courseids, $userid),
     ];
+}
+
+/**
+ * Record an authorised activity view and update view-based completion.
+ *
+ * @param stdClass $certificate Certificate instance.
+ * @param stdClass $course Course record.
+ * @param stdClass $cm Course module record.
+ * @param context_module $context Activity context.
+ */
+function piquetcert_view($certificate, $course, $cm, $context) {
+    $event = \mod_piquetcert\event\course_module_viewed::create([
+        'objectid' => $certificate->id, 'context' => $context,
+    ]);
+    $event->add_record_snapshot('course', $course);
+    $event->add_record_snapshot('piquetcert', $certificate);
+    $event->trigger();
+    $completion = new completion_info($course);
+    $completion->set_module_viewed($cm);
 }

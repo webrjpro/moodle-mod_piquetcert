@@ -1,18 +1,43 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+    
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+    @template mod_piquetcert/dashboard
+    @copyright 2026 Carlos Antonio de Oliveira Piquet
+    @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Lumen10 Certificates dashboard view.
+
+    Example context (json):
+    {}
+}}
 <section class="pc-dashboard" id="pc-dashboard">
-    <p><a href="{{academicurl}}" class="pc-button pc-button-quiet">Certificados, solicitações e registro institucional</a></p>
-    <nav class="pc-breadcrumb" aria-label="Navegação da certificação"><a href="{{courseurl}}">{{coursename}}</a><span aria-hidden="true">/</span><span>Certificação</span></nav>
+    <p><a href="{{academicurl}}" class="pc-button pc-button-quiet">{{#str}} academicdocumentslink, mod_piquetcert {{/str}}</a></p>
+    <nav class="pc-breadcrumb" aria-label="{{#str}} certificationnavigation, mod_piquetcert {{/str}}"><a href="{{courseurl}}">{{coursename}}</a><span aria-hidden="true">/</span><span>{{#str}} certification, mod_piquetcert {{/str}}</span></nav>
     <header class="pc-hero">
-        <div><span class="pc-eyebrow">LUMEN10 / CERTIFICAÇÃO</span><h2>{{name}}</h2><p>{{institution}}</p></div>
-        <div class="pc-hero-mark" aria-hidden="true"><i class="fa fa-graduation-cap"></i><span>APRENDER.<br>CONQUISTAR.</span></div>
+        <div><span class="pc-eyebrow">{{#str}} certificationbrand, mod_piquetcert {{/str}}</span><h2>{{name}}</h2><p>{{institution}}</p></div>
+        <div class="pc-hero-mark" aria-hidden="true"><i class="fa fa-graduation-cap"></i><span>{{#str}} learn, mod_piquetcert {{/str}}<br>{{#str}} achieve, mod_piquetcert {{/str}}</span></div>
     </header>
     <div class="pc-toolbar">
-        <nav class="pc-tabs" aria-label="Painéis de certificação">
-            <a href="{{singleurl}}" {{#single}}aria-current="page"{{/single}}>Minha conquista</a>
-            {{#manager}}<a href="{{manageurl}}" {{#manage}}aria-current="page"{{/manage}}>Central de emissão</a>{{/manager}}
+        <nav class="pc-tabs" aria-label="{{#str}} certificationpanels, mod_piquetcert {{/str}}">
+            <a href="{{singleurl}}" {{#single}}aria-current="page"{{/single}}>{{#str}} myachievement, mod_piquetcert {{/str}}</a>
+            {{#manager}}<a href="{{manageurl}}" {{#manage}}aria-current="page"{{/manage}}>{{#str}} issuancecentre, mod_piquetcert {{/str}}</a>{{/manager}}
         </nav>
-        <div class="pc-actions">{{#canconfigure}}<a href="{{policyurl}}" class="pc-button pc-button-quiet">Requisitos e bloqueios</a>{{/canconfigure}}{{#manager}}<a href="{{previewurl}}" class="pc-button pc-button-quiet" target="_blank" rel="noopener">Prévia do documento</a><a href="{{editurl}}" class="pc-button pc-button-quiet">Configurações</a>{{/manager}}<a href="{{verifyurl}}" class="pc-button pc-button-quiet">Validar certificado ↗</a></div>
+        <div class="pc-actions">{{#canconfigure}}<a href="{{policyurl}}" class="pc-button pc-button-quiet">{{#str}} requirementsandholds, mod_piquetcert {{/str}}</a>{{/canconfigure}}{{#manager}}<a href="{{previewurl}}" class="pc-button pc-button-quiet" target="_blank" rel="noopener">{{#str}} documentpreview, mod_piquetcert {{/str}}</a><a href="{{editurl}}" class="pc-button pc-button-quiet">{{#str}} settingslabel, mod_piquetcert {{/str}}</a>{{/manager}}<a href="{{verifyurl}}" class="pc-button pc-button-quiet">{{#str}} validatecertificatelink, mod_piquetcert {{/str}}</a></div>
     </div>
-    {{#intro}}<details class="pc-intro"><summary>Sobre esta certificação</summary><div>{{{intro}}}</div></details>{{/intro}}
+    {{#intro}}<details class="pc-intro"><summary>{{#str}} aboutcertification, mod_piquetcert {{/str}}</summary><div>{{{intro}}}</div></details>{{/intro}}
 
     {{#single}}
     <div class="pc-student-layout">
@@ -20,41 +45,41 @@
             <article class="pc-achievement pc-panel">
                 <span class="pc-pill pc-state-{{state}}">{{status}}</span>
                 <h3>{{statetitle}}</h3><p>{{statedetail}}</p>
-                <div class="pc-document" aria-label="Resumo da certificação">
-                    <div class="pc-document-top"><span>LUMEN10<br><small>CERTIFICADOS</small></span><i class="fa fa-certificate" aria-hidden="true"></i></div>
-                    <span class="pc-document-label">TRAJETÓRIA DE APRENDIZAGEM</span><h4>{{studentname}}</h4><p>{{coursename}}</p>
-                    <div class="pc-document-bottom"><span>{{institution}}</span><span>{{#issued}}Registro {{register}}{{/issued}}{{^issued}}Documento ainda não emitido{{/issued}}</span></div>
+                <div class="pc-document" aria-label="{{#str}} certificationsummary, mod_piquetcert {{/str}}">
+                    <div class="pc-document-top"><span>LUMEN10<br><small>{{#str}} certificateslabel, mod_piquetcert {{/str}}</small></span><i class="fa fa-certificate" aria-hidden="true"></i></div>
+                    <span class="pc-document-label">{{#str}} learningjourney, mod_piquetcert {{/str}}</span><h4>{{studentname}}</h4><p>{{coursename}}</p>
+                    <div class="pc-document-bottom"><span>{{institution}}</span><span>{{#issued}}{{#str}} registrationlabel, mod_piquetcert {{/str}} {{register}}{{/issued}}{{^issued}}{{#str}} notissuedyet, mod_piquetcert {{/str}}{{/issued}}</span></div>
                 </div>
-                {{#eligible}}<form action="{{singleurl}}" method="post" class="pc-download"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="download"><button class="pc-button pc-button-primary" type="submit"><i class="fa fa-download" aria-hidden="true"></i> {{#issued}}Baixar meu certificado{{/issued}}{{^issued}}Emitir meu certificado{{/issued}}</button><span>PDF com histórico e código de verificação</span></form>{{/eligible}}
-                {{#haspending}}<div class="pc-next-step"><h4>Seu próximo passo</h4><ul>{{#reasons}}<li>{{.}}</li>{{/reasons}}</ul>{{#institutional}}<a href="{{academicurl}}" class="pc-button pc-button-primary">Solicitações e protocolos →</a>{{/institutional}}{{^institutional}}<a href="{{courseurl}}" class="pc-button pc-button-primary">Continuar no curso <span aria-hidden="true">→</span></a>{{/institutional}}</div>{{/haspending}}
+                {{#eligible}}<form action="{{singleurl}}" method="post" class="pc-download"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="download"><button class="pc-button pc-button-primary" type="submit"><i class="fa fa-download" aria-hidden="true"></i> {{#issued}}{{#str}} mycertificatesdownload, mod_piquetcert {{/str}}{{/issued}}{{^issued}}{{#str}} issuecertificate, mod_piquetcert {{/str}}{{/issued}}</button><span>{{#str}} pdfverificationdetail, mod_piquetcert {{/str}}</span></form>{{/eligible}}
+                {{#haspending}}<div class="pc-next-step"><h4>{{#str}} yournextstep, mod_piquetcert {{/str}}</h4><ul>{{#reasons}}<li>{{.}}</li>{{/reasons}}</ul>{{#institutional}}<a href="{{academicurl}}" class="pc-button pc-button-primary">{{#str}} requestslink, mod_piquetcert {{/str}}</a>{{/institutional}}{{^institutional}}<a href="{{courseurl}}" class="pc-button pc-button-primary">{{#str}} continuecourse, mod_piquetcert {{/str}} <span aria-hidden="true">→</span></a>{{/institutional}}</div>{{/haspending}}
             </article>
-            {{#issued}}<article class="pc-panel pc-authenticity"><h3>Uma conquista verificável</h3><p>Emitido em {{issuedate}}. Compartilhe o endereço de validação para permitir a consulta pública do registro.</p><label for="pc-verification">Endereço de validação</label><div class="pc-copy-row"><input id="pc-verification" readonly value="{{verificationurl}}"><button type="button" class="pc-button pc-button-quiet" data-pc-copy>Copiar link</button></div><p class="pc-copy-feedback" role="status" data-pc-feedback></p><a href="{{verificationurl}}">Consultar autenticidade ↗</a></article>{{/issued}}
+            {{#issued}}<article class="pc-panel pc-authenticity"><h3>{{#str}} verifiableachievement, mod_piquetcert {{/str}}</h3><p>{{#str}} issuedon, mod_piquetcert {{/str}} {{issuedate}}. {{#str}} shareverificationhelp, mod_piquetcert {{/str}}</p><label for="pc-verification">{{#str}} verificationaddress, mod_piquetcert {{/str}}</label><div class="pc-copy-row"><input id="pc-verification" readonly value="{{verificationurl}}"><button type="button" class="pc-button pc-button-quiet" data-pc-copy>{{#str}} copylink, mod_piquetcert {{/str}}</button></div><p class="pc-copy-feedback" role="status" data-pc-feedback></p><a href="{{verificationurl}}">{{#str}} checkauthenticitylink, mod_piquetcert {{/str}}</a></article>{{/issued}}
         </div>
         <aside>
-            {{#hasrequirements}}<section class="pc-panel pc-journey"><span class="pc-eyebrow">SUA JORNADA</span><h3>Da aula à conquista</h3><p>Requisitos atuais do curso</p>
-                {{#hasrequired}}<div class="pc-progress-heading"><strong>{{met}} de {{required}} atendidos</strong><span>{{progress}}%</span></div><progress max="100" value="{{progress}}" aria-label="Requisitos atendidos">{{progress}}%</progress>{{/hasrequired}}
-                {{^hasrequired}}<p>Nenhum requisito acadêmico adicional configurado.</p>{{/hasrequired}}
+            {{#hasrequirements}}<section class="pc-panel pc-journey"><span class="pc-eyebrow">{{#str}} yourjourney, mod_piquetcert {{/str}}</span><h3>{{#str}} fromclasstoachievement, mod_piquetcert {{/str}}</h3><p>{{#str}} currentrequirements, mod_piquetcert {{/str}}</p>
+                {{#hasrequired}}<div class="pc-progress-heading"><strong>{{#str}} requirementscount, mod_piquetcert, {"met":"{{met}}","required":"{{required}}"} {{/str}}</strong><span>{{progress}}%</span></div><progress max="100" value="{{progress}}" aria-label="{{#str}} metrequirementslabel, mod_piquetcert {{/str}}">{{progress}}%</progress>{{/hasrequired}}
+                {{^hasrequired}}<p>{{#str}} noadditionalrequirements, mod_piquetcert {{/str}}</p>{{/hasrequired}}
                 <ol class="pc-requirements">{{#requirements}}<li class="pc-requirement-{{state}}"><span class="pc-check" aria-hidden="true">{{#passed}}✓{{/passed}}{{^passed}}·{{/passed}}</span><div><div class="pc-requirement-heading"><h4>{{label}}</h4><strong>{{value}}</strong></div><span class="pc-requirement-status">{{status}}</span><p>{{detail}}</p></div></li>{{/requirements}}</ol>
-                {{#issued}}<p class="pc-footnote">O registro emitido preserva sua validade histórica. Os indicadores acima refletem a configuração atual.</p>{{/issued}}
+                {{#issued}}<p class="pc-footnote">{{#str}} historicalrecordnote, mod_piquetcert {{/str}}</p>{{/issued}}
             </section>{{/hasrequirements}}
-            {{#haslessons}}<section class="pc-panel pc-lessons"><span class="pc-eyebrow">LUMEN10 AO VIVO</span><h3>Volte ao aprendizado</h3>{{#lessons}}<a href="{{url}}"><i class="fa fa-play-circle" aria-hidden="true"></i><span>{{name}}</span><span aria-hidden="true">↗</span></a>{{/lessons}}<a href="{{courseurl}}">Ver todas as atividades →</a></section>{{/haslessons}}
+            {{#haslessons}}<section class="pc-panel pc-lessons"><span class="pc-eyebrow">{{#str}} livebrand, mod_piquetcert {{/str}}</span><h3>{{#str}} returntolearning, mod_piquetcert {{/str}}</h3>{{#lessons}}<a href="{{url}}"><i class="fa fa-play-circle" aria-hidden="true"></i><span>{{name}}</span><span aria-hidden="true">↗</span></a>{{/lessons}}<a href="{{courseurl}}">{{#str}} allactivitieslink, mod_piquetcert {{/str}}</a></section>{{/haslessons}}
         </aside>
     </div>
     {{/single}}
 
     {{#manage}}
-    <div class="pc-section-heading"><div><span class="pc-eyebrow">VISÃO DA TURMA</span><h3>Cada conquista, no seu tempo.</h3></div><p>{{total}} matriculados · {{pagecount}} nesta página<br>Indicadores, busca e filtros consideram esta página.</p></div>
-    <div class="pc-stats"><article><span>Prontos para emitir</span><strong>{{readycount}}</strong><small>Requisitos atendidos</small></article><article><span>Requisitos pendentes</span><strong>{{pendingcount}}</strong><small>Com pendências</small></article><article><span>Certificados emitidos</span><strong>{{issuedcount}}</strong><small>Registros ativos</small></article><article><span>Revogados</span><strong>{{revokedcount}}</strong><small>Emissão bloqueada</small></article></div>
+    <div class="pc-section-heading"><div><span class="pc-eyebrow">{{#str}} classoverview, mod_piquetcert {{/str}}</span><h3>{{#str}} achievementheadline, mod_piquetcert {{/str}}</h3></div><p>{{#str}} pageenrolmentcount, mod_piquetcert, {"total":"{{total}}","count":"{{pagecount}}"} {{/str}}<br>{{#str}} pagefilterhelp, mod_piquetcert {{/str}}</p></div>
+    <div class="pc-stats"><article><span>{{#str}} readytoissue, mod_piquetcert {{/str}}</span><strong>{{readycount}}</strong><small>{{#str}} metrequirementslabel, mod_piquetcert {{/str}}</small></article><article><span>{{#str}} requirementspending, mod_piquetcert {{/str}}</span><strong>{{pendingcount}}</strong><small>{{#str}} withpendingrequirements, mod_piquetcert {{/str}}</small></article><article><span>{{#str}} issuedcertificates, mod_piquetcert {{/str}}</span><strong>{{issuedcount}}</strong><small>{{#str}} activerecords, mod_piquetcert {{/str}}</small></article><article><span>{{#str}} revokedlabel, mod_piquetcert {{/str}}</span><strong>{{revokedcount}}</strong><small>{{#str}} issuanceblocked, mod_piquetcert {{/str}}</small></article></div>
     <form action="{{manageurl}}" method="post" class="pc-panel pc-management" data-pc-management>
         <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="bulk_zip">
-        <div class="pc-filterbar"><div><label for="pc-search">Encontrar aluno nesta página</label><input id="pc-search" type="search" placeholder="Nome ou e-mail" data-pc-search></div><div><label for="pc-filter">Situação</label><select id="pc-filter" data-pc-filter><option value="all">Todas as situações</option><option value="ready">Prontos para emitir</option><option value="pending">Com pendências</option><option value="issued">Emitidos</option><option value="revoked">Revogados</option></select></div></div>
-        <div class="pc-selection"><div class="pc-actions"><button type="button" class="pc-button pc-button-quiet" data-pc-select>Selecionar aptos visíveis</button><button type="button" class="pc-button pc-button-quiet" data-pc-clear>Limpar seleção</button></div><span data-pc-count role="status">Nenhum aluno selecionado</span></div>
-        <div class="pc-table-wrap"><table class="pc-table"><caption class="visually-hidden">Alunos e requisitos de certificação</caption><thead><tr><th scope="col"><span class="visually-hidden">Selecionar</span></th><th scope="col">Aluno</th><th scope="col">Situação e requisitos</th><th scope="col">Emissão</th><th scope="col">Ações</th></tr></thead><tbody>
-            {{#students}}<tr data-pc-row data-state="{{state}}"><td><input type="checkbox" name="selected_users[]" value="{{userid}}" aria-label="Selecionar {{fullname}}" {{^eligible}}disabled{{/eligible}}></td><td><strong data-pc-name>{{fullname}}</strong><span data-pc-email>{{email}}</span></td><td><span class="pc-pill pc-state-{{state}}">{{status}}</span>{{#reasons}}<p class="pc-row-reason">{{.}}</p>{{/reasons}}</td><td>{{issuedate}}</td><td><div class="pc-row-actions"><a href="{{gradeurl}}">Histórico e notas</a>{{#holdurl}}<a href="{{holdurl}}" class="pc-revoke">Bloquear emissão</a>{{/holdurl}}{{#eligible}}{{#issued}}<a href="{{pdfurl}}" target="_blank" rel="noopener">Abrir PDF ↗</a>{{/issued}}{{^issued}}<button type="submit" name="single_user" value="{{userid}}" class="pc-button pc-button-quiet">Emitir PDF</button>{{/issued}}{{/eligible}}{{#revokeurl}}<a href="{{revokeurl}}" class="pc-revoke">Revogar</a>{{/revokeurl}}</div></td></tr>{{/students}}
-            {{^hasstudents}}<tr><td colspan="5" class="pc-empty">Nenhum aluno ativo com permissão de certificação.</td></tr>{{/hasstudents}}
+        <div class="pc-filterbar"><div><label for="pc-search">{{#str}} findstudent, mod_piquetcert {{/str}}</label><input id="pc-search" type="search" placeholder="{{#str}} nameoremail, mod_piquetcert {{/str}}" data-pc-search></div><div><label for="pc-filter">{{#str}} statuslabel, mod_piquetcert {{/str}}</label><select id="pc-filter" data-pc-filter><option value="all">{{#str}} allstatuses, mod_piquetcert {{/str}}</option><option value="ready">{{#str}} readytoissue, mod_piquetcert {{/str}}</option><option value="pending">{{#str}} withpendingrequirements, mod_piquetcert {{/str}}</option><option value="issued">{{#str}} issuedlabel, mod_piquetcert {{/str}}</option><option value="revoked">{{#str}} revokedlabel, mod_piquetcert {{/str}}</option></select></div></div>
+        <div class="pc-selection"><div class="pc-actions"><button type="button" class="pc-button pc-button-quiet" data-pc-select>{{#str}} selectvisibleeligible, mod_piquetcert {{/str}}</button><button type="button" class="pc-button pc-button-quiet" data-pc-clear>{{#str}} clearselection, mod_piquetcert {{/str}}</button></div><span data-pc-count role="status">{{#str}} nostudentselected, mod_piquetcert {{/str}}</span></div>
+        <div class="pc-table-wrap"><table class="pc-table"><caption class="visually-hidden">{{#str}} studentsandrequirements, mod_piquetcert {{/str}}</caption><thead><tr><th scope="col"><span class="visually-hidden">{{#str}} selectlabel, mod_piquetcert {{/str}}</span></th><th scope="col">{{#str}} studentlabel, mod_piquetcert {{/str}}</th><th scope="col">{{#str}} statusandrequirements, mod_piquetcert {{/str}}</th><th scope="col">{{#str}} issuancelabel, mod_piquetcert {{/str}}</th><th scope="col">{{#str}} actionslabel, mod_piquetcert {{/str}}</th></tr></thead><tbody>
+            {{#students}}<tr data-pc-row data-state="{{state}}"><td><input type="checkbox" name="selected_users[]" value="{{userid}}" aria-label="{{#str}} selectstudent, mod_piquetcert, {{fullname}} {{/str}}" {{^eligible}}disabled{{/eligible}}></td><td><strong data-pc-name>{{fullname}}</strong><span data-pc-email>{{email}}</span></td><td><span class="pc-pill pc-state-{{state}}">{{status}}</span>{{#reasons}}<p class="pc-row-reason">{{.}}</p>{{/reasons}}</td><td>{{issuedate}}</td><td><div class="pc-row-actions"><a href="{{gradeurl}}">{{#str}} transcriptandgrades, mod_piquetcert {{/str}}</a>{{#holdurl}}<a href="{{holdurl}}" class="pc-revoke">{{#str}} blockissuance, mod_piquetcert {{/str}}</a>{{/holdurl}}{{#eligible}}{{#issued}}<a href="{{pdfurl}}" target="_blank" rel="noopener">{{#str}} openpdflink, mod_piquetcert {{/str}}</a>{{/issued}}{{^issued}}<button type="submit" name="single_user" value="{{userid}}" class="pc-button pc-button-quiet">{{#str}} issuepdf, mod_piquetcert {{/str}}</button>{{/issued}}{{/eligible}}{{#revokeurl}}<a href="{{revokeurl}}" class="pc-revoke">{{#str}} revokelabel, mod_piquetcert {{/str}}</a>{{/revokeurl}}</div></td></tr>{{/students}}
+            {{^hasstudents}}<tr><td colspan="5" class="pc-empty">{{#str}} noactivestudents, mod_piquetcert {{/str}}</td></tr>{{/hasstudents}}
         </tbody></table></div>
-        <p class="pc-empty" data-pc-empty hidden>Nenhum aluno corresponde à busca nesta página.</p>
-        <div class="pc-bulk-footer"><p>Somente alunos aptos podem ser selecionados.<br>A emissão verifica os requisitos novamente antes de gerar os PDFs.</p><button type="submit" class="pc-button pc-button-primary" data-pc-submit>Gerar certificados selecionados · ZIP</button></div>
+        <p class="pc-empty" data-pc-empty hidden>{{#str}} nostudentsmatch, mod_piquetcert {{/str}}</p>
+        <div class="pc-bulk-footer"><p>{{#str}} eligibleonlyselection, mod_piquetcert {{/str}}<br>{{#str}} issuancerecheckhelp, mod_piquetcert {{/str}}</p><button type="submit" class="pc-button pc-button-primary" data-pc-submit>{{#str}} generateselectedzip, mod_piquetcert {{/str}}</button></div>
     </form>
     {{{pagination}}}
     {{/manage}}

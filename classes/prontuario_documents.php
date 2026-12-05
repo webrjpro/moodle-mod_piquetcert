@@ -1,13 +1,41 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Lumen10 Certificates classes prontuario documents.
+ *
+ * @package    mod_piquetcert
+ * @copyright  2026 Carlos Antonio de Oliveira Piquet <carlos.piquet2016@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 namespace mod_piquetcert;
 defined('MOODLE_INTERNAL') || die();
 
 /** References the same immutable files from the student's academic record; never copies or republishes them. */
 final class prontuario_documents {
     public static function footer(\core\hook\output\before_footer_html_generation $hook): void {
-        global $PAGE, $USER, $DB;
-        if (!isloggedin() || isguestuser() || !in_array($PAGE->url->get_path(),
-                ['/local/lumen10_prontuario/index.php', '/local/prontuario/index.php', '/mod/lumen10prontuario/view.php'], true)) {
+        global $PAGE, $USER, $DB, $OUTPUT;
+        if (
+            !isloggedin() || isguestuser() || !in_array(
+                $PAGE->url->get_path(),
+                ['/local/lumen10_prontuario/index.php', '/local/prontuario/index.php', '/mod/lumen10prontuario/view.php'],
+                true
+            )
+        ) {
             return;
         }
         $userid = optional_param('userid', (int)$USER->id, PARAM_INT);
@@ -34,14 +62,14 @@ final class prontuario_documents {
                 continue;
             }
             $url = new \moodle_url('/mod/piquetcert/academic.php', ['action' => 'download', 'issue' => $issue->id, 'sesskey' => sesskey()]);
-            $links[] = \html_writer::link($url, s($p->name) . ' — via ' . (int)$d->via, ['class' => 'btn btn-outline-primary m-1']);
+            $links[] = ['url' => $url->out(false), 'label' => $p->name . ' — ' . get_string('copynumber', 'mod_piquetcert', $d->via)];
             if ($d->transcripthash) {
                 $turl = new \moodle_url('/mod/piquetcert/academic.php', ['action' => 'download', 'issue' => $issue->id, 'transcript' => 1, 'sesskey' => sesskey()]);
-                $links[] = \html_writer::link($turl, 'Histórico escolar', ['class' => 'btn btn-outline-primary m-1']);
+                $links[] = ['url' => $turl->out(false), 'label' => get_string('transcript', 'mod_piquetcert')];
             }
         }
         if ($links) {
-            $hook->add_html('<section class="container my-4 border rounded p-3" data-academic-record-documents><h2>Documentos acadêmicos oficiais</h2><p>Arquivos liberados pela instituição, vinculados ao prontuário do aluno.</p>' . implode('', $links) . '</section>');
+            $hook->add_html($OUTPUT->render_from_template('mod_piquetcert/record_documents', ['links' => $links]));
         }
     }
 }

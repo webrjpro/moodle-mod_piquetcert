@@ -1,25 +1,32 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 /**
- * mod_piquetcert — Certificado & Diploma Oficial com Histórico Escolar
- *
- * PROPRIEDADE INTELECTUAL EXCLUSIVA — TODOS OS DIREITOS RESERVADOS
- * Autor Único e Titular dos Direitos Autorais: Carlos Antonio de Oliveira Piquet
- * E-mail Oficial: carlos.piquet2016@gmail.com
- *
- * Protegido pela Lei de Software do Brasil (Lei nº 9.609/1998), Lei de Direitos
- * Autorais (Lei nº 9.610/1998) e Convenção Internacional de Berna.
- * É expressamente proibida a cópia, redistribuição, engenharia reversa ou uso comercial
- * não autorizado sem prévia permissão expressa por escrito do autor titular.
+ * Plugin version and compatibility metadata.
  *
  * @package    mod_piquetcert
  * @copyright  2026 Carlos Antonio de Oliveira Piquet <carlos.piquet2016@gmail.com>
- * @license    Proprietary / All Rights Reserved
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_piquetcert';
-$plugin->version = 2026112500;
-$plugin->requires  = 2024100700; // Compatível a partir do Moodle 4.5 (LTS) até as versões mais recentes (5.0, 5.1, 5.2+).
+$plugin->version = 2026120400;
+$plugin->requires  = 2024100700;
 $plugin->supported = [405, 502];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '3.0.2';
+$plugin->release   = '3.0.3';

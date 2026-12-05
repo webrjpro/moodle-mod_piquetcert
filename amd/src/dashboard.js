@@ -1,12 +1,27 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
 /**
- * Certification dashboard filters and verification link helper.
- *
- * Certification filters operate on the current server-paginated page only.
+ * Lumen10 Certificates amd src dashboard.
  *
  * @module     mod_piquetcert/dashboard
- * @copyright  2026 Carlos Antonio de Oliveira Piquet
- * @license    Proprietary / All Rights Reserved
+ * @copyright  2026 Carlos Antonio de Oliveira Piquet <carlos.piquet2016@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+import {get_string as getString} from 'core/str';
 
 /**
  * Normalise search text by stripping diacritics and lowercasing.
@@ -19,7 +34,14 @@ const normalise = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, ''
 /**
  * Initialise certification dashboard controls.
  */
-export const init = () => {
+export const init = async() => {
+    const [selectedFeedback, copiedFeedback, fallbackFeedback, rangeFeedback, selectionTemplate] = await Promise.all([
+        getString('copyfeedbackselected', 'mod_piquetcert'),
+        getString('copyfeedbacksuccess', 'mod_piquetcert'),
+        getString('copyfeedbackfallback', 'mod_piquetcert'),
+        getString('selectbatchrange', 'mod_piquetcert'),
+        getString('selectioncount', 'mod_piquetcert', {selected: '__SELECTED__', visible: '__VISIBLE__'}),
+    ]);
     const root = document.getElementById('pc-dashboard');
     if (!root || root.dataset.initialised) {
         return;
@@ -37,14 +59,14 @@ export const init = () => {
             input.focus();
             input.select();
             if (!navigator.clipboard) {
-                feedback.textContent = 'Link selecionado. Use Ctrl+C ou a opção Copiar do dispositivo.';
+                feedback.textContent = selectedFeedback;
                 return;
             }
             navigator.clipboard.writeText(input.value).then(() => {
-                feedback.textContent = 'Link de validação copiado.';
+                feedback.textContent = copiedFeedback;
                 return undefined;
             }).catch(() => {
-                feedback.textContent = 'Use Ctrl+C ou a opção Copiar do dispositivo para copiar o link selecionado.';
+                feedback.textContent = fallbackFeedback;
             });
         });
     }
@@ -68,7 +90,7 @@ export const init = () => {
         const selected = checkboxes.filter((cb) => cb.checked && !cb.disabled).length;
         const visible = rows.filter((row) => !row.hidden).length;
         if (count) {
-            count.textContent = `${selected} selecionado(s) · ${visible} aluno(s) visível(is)`;
+            count.textContent = selectionTemplate.replace('__SELECTED__', selected).replace('__VISIBLE__', visible);
         }
         if (submit) {
             submit.disabled = selected === 0 || selected > 100;
@@ -134,7 +156,7 @@ export const init = () => {
         if (selected < 1 || selected > 100) {
             event.preventDefault();
             if (count) {
-                count.textContent = 'Selecione entre 1 e 100 alunos aptos.';
+                count.textContent = rangeFeedback;
             }
         }
     });

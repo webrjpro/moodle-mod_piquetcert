@@ -1,13 +1,38 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+    
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+    @template mod_piquetcert/verify
+    @copyright 2026 Carlos Antonio de Oliveira Piquet
+    @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Lumen10 Certificates verify view.
+
+    Example context (json):
+    {}
+}}
 <main class="pc-verify">
-    <nav class="pc-nav" aria-label="Navegação"><a href="{{homeurl}}">← Portal institucional</a><span>REGISTRO ACADÊMICO</span></nav>
-    <header class="pc-verify-heading"><span class="pc-kicker">AUTENTICIDADE DE CERTIFICADOS</span><h2>Confiança em cada conquista.</h2><p>Confira se um certificado foi emitido pela instituição. Digite o código de verificação impresso no documento ou use o QR Code.</p></header>
+    <nav class="pc-nav" aria-label="{{#str}} navigationlabel, mod_piquetcert {{/str}}"><a href="{{homeurl}}">{{#str}} institutionalportallink, mod_piquetcert {{/str}}</a><span>{{#str}} academicregistrylabel, mod_piquetcert {{/str}}</span></nav>
+    <header class="pc-verify-heading"><span class="pc-kicker">{{#str}} authenticityheading, mod_piquetcert {{/str}}</span><h2>{{#str}} trustheadline, mod_piquetcert {{/str}}</h2><p>{{#str}} verificationinstructions, mod_piquetcert {{/str}}</p></header>
     <div class="pc-verify-layout">
-        <section class="pc-verification-card" aria-labelledby="pc-form-title"><div class="pc-icon" aria-hidden="true">✓</div><h3 id="pc-form-title">Verificar um certificado</h3><p>Consulte o registro oficial de emissão.</p>
-            <form action="{{verifyurl}}" method="get"><label for="certificate-code">Código de verificação</label><input id="certificate-code" name="code" type="text" required maxlength="36" minlength="36" value="{{code}}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" aria-describedby="pc-code-help" autocomplete="off" spellcheck="false"><small id="pc-code-help">O código contém 32 caracteres e 4 hífens.</small><button type="submit">Verificar autenticidade <span aria-hidden="true">→</span></button></form>
-            {{#success}}<section class="pc-result pc-result-valid" aria-labelledby="pc-result-title" role="status"><div class="pc-result-label">REGISTRO CONFIRMADO</div><h3 id="pc-result-title">Emissão institucional confirmada</h3><p>Este código corresponde a uma emissão registrada pela instituição.</p><dl><div><dt>Titular</dt><dd>{{studentname}}</dd></div><div><dt>Curso</dt><dd>{{coursename}}</dd></div><div><dt>Instituição</dt><dd>{{institution}}</dd></div><div><dt>Emitido em</dt><dd>{{issuedate}}</dd></div><div><dt>{{registerlabel}}</dt><dd>{{register}}</dd></div></dl><p class="pc-result-note">Compare estes dados com o documento apresentado. A consulta confirma o registro de emissão. {{#filehash}}Integridade do PDF: SHA-256 {{filehash}}.{{/filehash}}</p></section>{{/success}}
-            {{#invalid}}<section class="pc-result pc-result-invalid" role="status"><div class="pc-result-label">REGISTRO NÃO CONFIRMADO</div><h3>Não foi possível validar este código</h3><p>Confira os caracteres e tente novamente. Se precisar, entre em contato com a instituição que emitiu o documento.</p></section>{{/invalid}}
-            {{#held}}<section class="pc-result pc-result-invalid" role="status"><div class="pc-result-label">VALIDAÇÃO SUSPENSA</div><h3>Certificado em análise pela instituição</h3><p>A validação deste registro está temporariamente suspensa. Entre em contato com a Secretaria Acadêmica.</p></section>{{/held}}
+        <section class="pc-verification-card" aria-labelledby="pc-form-title"><div class="pc-icon" aria-hidden="true">✓</div><h3 id="pc-form-title">{{#str}} verifyonecertificate, mod_piquetcert {{/str}}</h3><p>{{#str}} officialissuancerecord, mod_piquetcert {{/str}}</p>
+            <form action="{{verifyurl}}" method="get"><label for="certificate-code">{{#str}} verificationcodelabel, mod_piquetcert {{/str}}</label><input id="certificate-code" name="code" type="text" required maxlength="36" minlength="36" value="{{code}}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" aria-describedby="pc-code-help" autocomplete="off" spellcheck="false"><small id="pc-code-help">{{#str}} codeformathelp, mod_piquetcert {{/str}}</small><button type="submit">{{#str}} verifyauthenticity, mod_piquetcert {{/str}} <span aria-hidden="true">→</span></button></form>
+            {{#success}}<section class="pc-result pc-result-valid" aria-labelledby="pc-result-title" role="status"><div class="pc-result-label">{{#str}} recordconfirmed, mod_piquetcert {{/str}}</div><h3 id="pc-result-title">{{#str}} institutionalissueconfirmed, mod_piquetcert {{/str}}</h3><p>{{#str}} codematchesrecord, mod_piquetcert {{/str}}</p><dl><div><dt>{{#str}} holder, mod_piquetcert {{/str}}</dt><dd>{{studentname}}</dd></div><div><dt>{{#str}} courselabel, mod_piquetcert {{/str}}</dt><dd>{{coursename}}</dd></div><div><dt>{{#str}} institutionlabel, mod_piquetcert {{/str}}</dt><dd>{{institution}}</dd></div><div><dt>{{#str}} issuedon, mod_piquetcert {{/str}}</dt><dd>{{issuedate}}</dd></div><div><dt>{{registerlabel}}</dt><dd>{{register}}</dd></div></dl><p class="pc-result-note">{{#str}} comparedocumenthelp, mod_piquetcert {{/str}} {{#filehash}}{{#str}} pdfintegrity, mod_piquetcert {{/str}} {{filehash}}.{{/filehash}}</p></section>{{/success}}
+            {{#invalid}}<section class="pc-result pc-result-invalid" role="status"><div class="pc-result-label">{{#str}} recordunconfirmed, mod_piquetcert {{/str}}</div><h3>{{#str}} codevalidationfailed, mod_piquetcert {{/str}}</h3><p>{{#str}} checkcodehelp, mod_piquetcert {{/str}}</p></section>{{/invalid}}
+            {{#held}}<section class="pc-result pc-result-invalid" role="status"><div class="pc-result-label">{{#str}} validationsuspended, mod_piquetcert {{/str}}</div><h3>{{#str}} certificateunderreview, mod_piquetcert {{/str}}</h3><p>{{#str}} validationsuspendedhelp, mod_piquetcert {{/str}}</p></section>{{/held}}
         </section>
-        <aside class="pc-trust-panel"><span class="pc-kicker">COMO FUNCIONA</span><h3>Uma consulta simples.<br>Uma fonte oficial.</h3><ol><li><strong>Encontre o código</strong><p>Ele está impresso no certificado, junto ao QR Code.</p></li><li><strong>Consulte o registro</strong><p>A validação é realizada no servidor, a partir dos dados da emissão.</p></li><li><strong>Compare as informações</strong><p>O titular e o curso devem corresponder ao documento recebido.</p></li></ol><div class="pc-privacy-note"><strong>Privacidade preservada</strong><p>CPF, RG, notas e arquivos completos não são publicados nesta consulta.</p></div></aside>
-    </div><footer class="pc-verify-footer">Consulta institucional de registros de emissão</footer>
+        <aside class="pc-trust-panel"><span class="pc-kicker">{{#str}} howitworks, mod_piquetcert {{/str}}</span><h3>{{#str}} simplelookup, mod_piquetcert {{/str}}<br>{{#str}} officialsource, mod_piquetcert {{/str}}</h3><ol><li><strong>{{#str}} findcode, mod_piquetcert {{/str}}</strong><p>{{#str}} findcodehelp, mod_piquetcert {{/str}}</p></li><li><strong>{{#str}} lookuprecord, mod_piquetcert {{/str}}</strong><p>{{#str}} lookuprecordhelp, mod_piquetcert {{/str}}</p></li><li><strong>{{#str}} comparedetails, mod_piquetcert {{/str}}</strong><p>{{#str}} comparedetailshelp, mod_piquetcert {{/str}}</p></li></ol><div class="pc-privacy-note"><strong>{{#str}} privacypreserved, mod_piquetcert {{/str}}</strong><p>{{#str}} publicprivacyhelp, mod_piquetcert {{/str}}</p></div></aside>
+    </div><footer class="pc-verify-footer">{{#str}} verificationfooter, mod_piquetcert {{/str}}</footer>
 </main>

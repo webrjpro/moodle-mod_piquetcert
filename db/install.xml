@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <XMLDB xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" PATH="mod/piquetcert/db" VERSION="20261001" COMMENT="XMLDB file for Moodle mod_piquetcert" xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
   <TABLES>
-    <TABLE NAME="piquetcert" COMMENT="Instâncias de Certificado e Diploma Oficial">
+    <TABLE NAME="piquetcert" COMMENT="Certificate and diploma activity instances">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
         <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
@@ -9,9 +9,9 @@
         <FIELD NAME="intro" TYPE="text" NOTNULL="false" SEQUENCE="false" />
         <FIELD NAME="introformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" />
         <FIELD NAME="source_mode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="category" SEQUENCE="false" COMMENT="category|course" />
-        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="Categoria de cursos vinculada" />
-        <FIELD NAME="selected_courses" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="IDs dos cursos selecionados separados por virgula" />
-        <FIELD NAME="exclude_keywords" TYPE="char" LENGTH="255" NOTNULL="false" DEFAULT="secretaria, suporte, avisos, boas-vindas, coordenação" SEQUENCE="false" COMMENT="Palavras-chave a excluir do historico" />
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="Linked course category" />
+        <FIELD NAME="selected_courses" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Comma-separated selected course identifiers" />
+        <FIELD NAME="exclude_keywords" TYPE="char" LENGTH="255" NOTNULL="false" DEFAULT="secretaria, suporte, avisos, boas-vindas, coordenação" SEQUENCE="false" COMMENT="Keywords excluded from the transcript" />
         <FIELD NAME="frame_template" TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="classic_gold" SEQUENCE="false" />
         <FIELD NAME="institution_name" TYPE="char" LENGTH="255" NOTNULL="false" DEFAULT="Plataforma Lumen10 Tecnoeducacional" SEQUENCE="false" />
         <FIELD NAME="institution_sub" TYPE="char" LENGTH="255" NOTNULL="false" DEFAULT="Programa de Capacitação e Pós-Graduação" SEQUENCE="false" />
@@ -46,7 +46,7 @@
         <INDEX NAME="idx_category" UNIQUE="false" FIELDS="categoryid" />
       </INDEXES>
     </TABLE>
-    <TABLE NAME="piquetcert_issues" COMMENT="Certificados e Diplomas gerados para os alunos">
+    <TABLE NAME="piquetcert_issues" COMMENT="Issued student certificates and diplomas">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
         <FIELD NAME="piquetcertid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
@@ -63,19 +63,19 @@
         <KEY NAME="fk_user" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
       </KEYS>
       <INDEXES>
-        <INDEX NAME="idx_code" UNIQUE="true" FIELDS="code" COMMENT="Código de validação único" />
+        <INDEX NAME="idx_code" UNIQUE="true" FIELDS="code" COMMENT="Unique verification code" />
         <INDEX NAME="idx_user_cert" UNIQUE="false" FIELDS="piquetcertid, userid" />
       </INDEXES>
     </TABLE>
-    <TABLE NAME="piquetcert_student_records" COMMENT="Notas lançadas pelo professor, TCC e CR do aluno">
+    <TABLE NAME="piquetcert_student_records" COMMENT="Teacher-entered grades, capstone and student weighted average">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
         <FIELD NAME="piquetcertid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
         <FIELD NAME="tcc_title" TYPE="text" NOTNULL="false" SEQUENCE="false" />
         <FIELD NAME="tcc_concept" TYPE="char" LENGTH="50" NOTNULL="false" SEQUENCE="false" />
-        <FIELD NAME="custom_grades" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON com notas individuais por matéria" />
-        <FIELD NAME="cr_calculated" TYPE="number" LENGTH="10" DECIMALS="2" NOTNULL="false" DEFAULT="0.00" SEQUENCE="false" COMMENT="Coeficiente de Rendimento calculado" />
+        <FIELD NAME="custom_grades" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON individual subject grade overrides" />
+        <FIELD NAME="cr_calculated" TYPE="number" LENGTH="10" DECIMALS="2" NOTNULL="false" DEFAULT="0.00" SEQUENCE="false" COMMENT="Calculated weighted average" />
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
       </FIELDS>

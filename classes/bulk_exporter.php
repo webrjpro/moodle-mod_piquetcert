@@ -1,8 +1,27 @@
 <?php
-// ==============================================================================
-// mod_piquetcert — Emissor e Empacotador em Lote (.ZIP)
-// Plataforma Lumen10 Tecnoeducacional
-// ==============================================================================
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Lumen10 Certificates classes bulk exporter.
+ *
+ * @package    mod_piquetcert
+ * @copyright  2026 Carlos Antonio de Oliveira Piquet <carlos.piquet2016@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 namespace mod_piquetcert;
 
 defined('MOODLE_INTERNAL') || die();
@@ -11,13 +30,12 @@ require_once($CFG->libdir . '/filestorage/zip_packer.php');
 require_once($CFG->libdir . '/filelib.php');
 
 class bulk_exporter {
-
     /**
-     * Gera os certificados de todos os alunos selecionados e dispara o download do ZIP
+     * Generate authorised certificates and download the ZIP archive.
      *
-     * @param stdClass $piquetcert Instância do certificado
-     * @param stdClass $course Curso Moodle
-     * @param array $userids Array de IDs dos alunos selecionados
+     * @param stdClass $piquetcert Certificate instance.
+     * @param stdClass $course Moodle course.
+     * @param array $userids Selected student identifiers.
      */
     public static function download_zip($piquetcert, $course, array $userids) {
         global $CFG, $DB;
@@ -35,7 +53,7 @@ class bulk_exporter {
                 throw new \moodle_exception('issuancepending', 'mod_piquetcert');
             }
         }
-        // Criar pasta temporária única
+
         $tempdir = make_request_directory();
         $files_to_zip = [];
         $users = $DB->get_records_list('user', 'id', $userids);
@@ -50,12 +68,10 @@ class bulk_exporter {
                 // Gerar o PDF deste aluno
                 $pdf_content = pdf_generator::generate($piquetcert, $course, $uid, 'S');
 
-                // Nome limpo e profissional para o arquivo
                 $clean_name = clean_filename(fullname($user));
                 $pdf_filename = 'Certificado_' . $clean_name . '_' . $uid . '.pdf';
                 $pdf_path = $tempdir . '/' . $pdf_filename;
 
-                // Gravar arquivo temporário
                 file_put_contents($pdf_path, $pdf_content);
                 $files_to_zip[$pdf_filename] = $pdf_path;
             }
@@ -64,7 +80,6 @@ class bulk_exporter {
                 throw new \moodle_exception('no_students_selected', 'mod_piquetcert');
             }
 
-            // Nome do arquivo ZIP
             $zip_filename = 'Certificados_' . clean_filename($course->shortname) . '_' . date('Ymd_His') . '.zip';
             $zip_path = $tempdir . '/' . $zip_filename;
 
@@ -76,7 +91,6 @@ class bulk_exporter {
                 throw new \moodle_exception('cannotcreatezip', 'error');
             }
         } finally {
-            // Limpar os PDFs temporários individuais da pasta
             foreach ($files_to_zip as $fpath) {
                 @unlink($fpath);
             }

@@ -1,4 +1,27 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Lumen10 Certificates tests pdf test.
+ *
+ * @package    mod_piquetcert
+ * @copyright  2026 Carlos Antonio de Oliveira Piquet <carlos.piquet2016@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 namespace mod_piquetcert;
 defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/security_fixture.php');
@@ -6,6 +29,7 @@ require_once(__DIR__ . '/security_fixture.php');
 #[\PHPUnit\Framework\Attributes\CoversClass(pdf_generator::class)]
 final class pdf_test extends \advanced_testcase {
     use security_fixture;
+
     private function fixture(): array {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -19,11 +43,11 @@ final class pdf_test extends \advanced_testcase {
             'legal_declaration' => 'Histórico de teste.']);
         $this->assessed($course, $student, 80);
         $certificate = $this->publish($certificate, $course);
-        academic_registry::create_program($certificate, ['kind'=>'livre','categoryid'=>$course->category,'name'=>'Formação PDF sintética',
-            'institution'=>'Instituição sintética','institutionid'=>'QA-PDF','cohort'=>'QA-'.$course->id,'hours'=>10,
-            'start'=>time()-864000,'end'=>time()-86400,'reason'=>'Configuração sintética de documento PDF.']);
-        academic_registry::nominate($certificate,(int)$GLOBALS['USER']->id,'director',true,'Nomeação sintética para revisão acadêmica.');
-        academic_registry::enable($certificate,true,'Autorização acadêmica explícita para o teste PDF.');
+        academic_registry::create_program($certificate, ['kind' => 'livre', 'categoryid' => $course->category, 'name' => 'Formação PDF sintética',
+            'institution' => 'Instituição sintética', 'institutionid' => 'QA-PDF', 'cohort' => 'QA-' . $course->id, 'hours' => 10,
+            'start' => time() - 864000, 'end' => time() - 86400, 'reason' => 'Configuração sintética de documento PDF.']);
+        academic_registry::nominate($certificate, (int)$GLOBALS['USER']->id, 'director', true, 'Nomeação sintética para revisão acadêmica.');
+        academic_registry::enable($certificate, true, 'Autorização acadêmica explícita para o teste PDF.');
         $context = issuance::context($certificate);
         return [$course, $student, $certificate, $context];
     }
@@ -79,13 +103,14 @@ final class pdf_test extends \advanced_testcase {
     public function test_issued_pdf_handles_nullable_text_and_is_stored_immutably(): void {
         global $DB;
         [$course, $student, $certificate, $context] = $this->fixture();
-        foreach (['text_frente','legal_accreditation','legal_registration_law','legal_declaration','institution_sub'] as $field) {
+        foreach (['text_frente', 'legal_accreditation', 'legal_registration_law', 'legal_declaration', 'institution_sub'] as $field) {
             $certificate->$field = null;
         }
-        $this->setUser($student); $GLOBALS['PAGE'] = new \moodle_page();
+        $this->setUser($student);
+        $GLOBALS['PAGE'] = new \moodle_page();
         $first = pdf_generator::generate($certificate, $course, $student->id, 'S');
         $this->assertStringStartsWith('%PDF-', $first);
-        $issue = $DB->get_record('piquetcert_issues', ['piquetcertid'=>$certificate->id,'userid'=>$student->id], '*', MUST_EXIST);
+        $issue = $DB->get_record('piquetcert_issues', ['piquetcertid' => $certificate->id, 'userid' => $student->id], '*', MUST_EXIST);
         $file = get_file_storage()->get_file($context->id, 'mod_piquetcert', 'issued', $issue->id, '/', 'certificate.pdf');
         $this->assertSame($first, $file->get_content());
         $certificate->text_frente = 'Texto posteriormente alterado';
@@ -109,7 +134,7 @@ final class pdf_test extends \advanced_testcase {
     public function test_utf8_multibyte_transcript_truncation_and_optional_watermark(): void {
         global $DB;
         [$course, $student, $certificate, $context] = $this->fixture();
-        // Put multi-byte UTF-8 characters ('ç', 'ã', 'é') right across the 52-char and 26-char boundaries.
+
         $course->fullname = 'Gestão Estratégica da Administração Pública Contemporânea Avançada 60h';
         $DB->update_record('course', $course);
         $prof = $this->getDataGenerator()->create_user(['firstname' => 'João Conceição', 'lastname' => 'Assunção Magalhães']);

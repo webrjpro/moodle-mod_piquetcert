@@ -1,5 +1,10 @@
+/*
+ * Lumen10 Certificates presentation styles.
+ * @copyright 2026 Carlos Antonio de Oliveira Piquet
+ * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 /* ==============================================================================
-   mod_piquetcert — Estilos Visuais Exclusivos da Plataforma Lumen10
+   mod_piquetcert — Lumen10 presentation styles
    ============================================================================== */
 
 .piquetcert-container {
@@ -10,7 +15,7 @@
     box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08) !important;
 }
 
-/* Checkboxes na seleção em lote */
+/* Batch-selection checkboxes. */
 .student-checkbox {
     width: 20px;
     height: 20px;

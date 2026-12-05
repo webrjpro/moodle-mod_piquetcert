@@ -1,0 +1,60 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+    
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+    @template mod_piquetcert/academic
+    @copyright 2026 Carlos Antonio de Oliveira Piquet
+    @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Lumen10 Certificates academic view.
+
+    Example context (json):
+    {}
+}}
+<div class="pc-security">
+    <h2>{{#str}} academicportal, mod_piquetcert {{/str}}</h2><p>{{#str}} academicportalintro, mod_piquetcert {{/str}}</p>
+    {{#certificate}}<section class="pc-security-panel"><h3>{{name}}</h3><p>{{description}}</p>
+        {{#hasprogram}}<p>{{#str}} programnumber, mod_piquetcert, {{programid}} {{/str}} · {{#enabled}}{{#str}} programauthorised, mod_piquetcert {{/str}}{{/enabled}}{{^enabled}}{{#str}} programsuspended, mod_piquetcert {{/str}}{{/enabled}}</p>{{/hasprogram}}
+        {{#showconfiguration}}<details class="border rounded p-3 mb-3" open><summary>{{#str}} programreview, mod_piquetcert {{/str}}</summary><dl>{{#configuration}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/configuration}}</dl>
+            {{#haspolicy}}<dl>{{#policyfields}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/policyfields}}</dl><ul>{{#courses}}<li>{{name}}</li>{{/courses}}</ul>{{/haspolicy}}
+            {{^haspolicy}}<p>{{#str}} invalidacademicpolicy, mod_piquetcert {{/str}}</p>{{/haspolicy}}
+            <a href="{{policyurl}}">{{#str}} reviewdetailedcriteria, mod_piquetcert {{/str}}</a>
+        </details>{{/showconfiguration}}
+        {{#actions}}<a href="{{url}}" class="btn btn-outline-{{style}} m-1">{{label}}</a>{{/actions}}
+        {{#external}}<p>{{#str}} academicexternal, mod_piquetcert {{/str}}</p>{{/external}}
+    </section>{{/certificate}}
+    {{#nominate}}<form method="get"><input type="hidden" name="id" value="{{id}}"><input type="hidden" name="action" value="nominate"><label for="pc-user-search">{{#str}} searchuser, mod_piquetcert {{/str}}</label><input id="pc-user-search" name="q" value="{{query}}" required maxlength="100"><button type="submit" class="btn btn-secondary">{{#str}} search, core {{/str}}</button></form><p>{{#str}} nominationsearchhelp, mod_piquetcert {{/str}}</p>{{/nominate}}
+    {{{form}}}
+    {{#showrecords}}
+    <section class="pc-security-panel"><h3>{{#str}} requestsandprotocols, mod_piquetcert {{/str}}</h3>
+        {{#requests}}<article class="border rounded p-3 mb-2"><h4>{{#str}} protocolnumber, mod_piquetcert, {{id}} {{/str}} · {{status}}</h4><p>{{kind}} · {{date}}</p>
+            {{#staff}}<p>{{studentname}} · {{reason}}</p>{{/staff}}
+            {{#registered}}<p>{{#str}} register_number, mod_piquetcert {{/str}}: {{number}}</p>{{#validationurl}}<p>{{#str}} documentvalidationhelp, mod_piquetcert {{/str}} <a href="{{validationurl}}">{{validationurl}}</a></p>{{/validationurl}}{{/registered}}
+            {{#actions}}<a href="{{url}}" class="btn btn-outline-{{style}} m-1">{{label}}</a>{{/actions}}
+        </article>{{/requests}}{{{requestpagination}}}
+    </section>
+    <section class="pc-security-panel"><h3>{{#str}} documentsandcopies, mod_piquetcert {{/str}}</h3>
+        {{#documents}}<article class="border rounded p-3 mb-2"><h4>{{#str}} documentnumber, mod_piquetcert, {{issueid}} {{/str}} · {{#str}} copynumber, mod_piquetcert, {{via}} {{/str}} · {{status}}</h4>
+            {{#actions}}<a href="{{url}}" class="btn btn-outline-{{style}} m-1">{{label}}</a>{{/actions}}
+        </article>{{/documents}}{{{documentpagination}}}
+    </section>
+    {{#showholds}}<section class="pc-security-panel"><h3>{{#str}} activeholds, mod_piquetcert {{/str}}</h3>
+        {{#holds}}<p>{{target}} · {{reason}} {{#url}}<a href="{{url}}">{{#str}} reviewreleasehold, mod_piquetcert {{/str}}</a>{{/url}}{{^url}}{{#str}} activityunavailable, mod_piquetcert {{/str}}{{/url}}</p>{{/holds}}
+    </section>{{/showholds}}
+    {{#showaudit}}<section class="pc-security-panel"><h3>{{#str}} institutionalaudit, mod_piquetcert {{/str}}</h3><p>{{#auditvalid}}{{#str}} auditchainvalid, mod_piquetcert {{/str}}{{/auditvalid}}{{^auditvalid}}{{#str}} auditchaininvalid, mod_piquetcert {{/str}}{{/auditvalid}}</p>
+        {{#events}}<details class="border rounded p-2 mb-2"><summary>#{{id}} · {{action}} · {{date}}</summary><p>{{#str}} responsibleuser, mod_piquetcert {{/str}} #{{userid}} · {{#str}} student, mod_piquetcert {{/str}} #{{targetid}} · IP {{ip}}</p><pre class="text-wrap">{{metadata}}</pre></details>{{/events}}{{{auditpagination}}}
+    </section>{{/showaudit}}
+    {{/showrecords}}
+</div>

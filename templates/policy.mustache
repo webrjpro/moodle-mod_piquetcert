@@ -1,0 +1,35 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+    
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+    @template mod_piquetcert/policy
+    @copyright 2026 Carlos Antonio de Oliveira Piquet
+    @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Lumen10 Certificates policy view.
+
+    Example context (json):
+    {}
+}}
+<div class="pc-security">
+    <a href="{{backurl}}" class="btn btn-outline-primary mb-3">{{#str}} securityback, mod_piquetcert {{/str}}</a>
+    {{{form}}}
+    {{#showholds}}<section class="pc-security-panel"><h2>{{#str}} securityholds, mod_piquetcert {{/str}}</h2>
+        <a href="{{blockurl}}" class="btn btn-outline-danger mb-3">{{#str}} securityblockall, mod_piquetcert {{/str}}</a>
+        <div class="table-responsive"><table class="table"><thead><tr><th scope="col">{{#str}} securitytarget, mod_piquetcert {{/str}}</th><th scope="col">{{#str}} securityjustification, mod_piquetcert {{/str}}</th><th scope="col">{{#str}} status, core {{/str}}</th><th scope="col">{{#str}} actions, core {{/str}}</th></tr></thead><tbody>
+        {{#holds}}<tr><td>{{name}}</td><td class="text-break">{{reason}}</td><td>{{#active}}{{#str}} securityblocked, mod_piquetcert {{/str}}{{/active}}{{^active}}{{#str}} securityreleased, mod_piquetcert {{/str}}{{/active}}</td><td>{{#active}}<a href="{{releaseurl}}">{{#str}} securityrelease, mod_piquetcert {{/str}}</a>{{/active}}{{^active}}{{releasedate}}{{/active}}</td></tr>{{/holds}}
+        </tbody></table></div>{{{pagination}}}<p>{{#str}} securityindividualhelp, mod_piquetcert {{/str}}</p>
+    </section>{{/showholds}}
+</div>
