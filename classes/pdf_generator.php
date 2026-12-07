@@ -122,10 +122,10 @@ class pdf_generator {
         }
 
         $transcript['weighted_average'] = academic::weighted($transcript['items']);
-        // 3. Inicializar TCPDF em formato A4 Paisagem (297mm x 210mm)
+        // Initialise TCPDF in A4 landscape format (297mm x 210mm).
         $pdf = new \pdf('L', 'mm', 'A4', true, 'UTF-8', false);
 
-        $pdf->SetCreator('Plataforma Lumen10 Tecnoeducacional');
+        $pdf->SetCreator(get_string('institutionnamedefault', 'mod_piquetcert'));
         $pdf->SetAuthor($piquetcert->institution_name);
         $pdf->SetTitle(get_string('officialcertificatetitle', 'mod_piquetcert') . $student->fullname);
         $pdf->SetSubject(get_string('diplomaandtranscript', 'mod_piquetcert'));
@@ -140,7 +140,7 @@ class pdf_generator {
         self::render_frame($pdf, $piquetcert, $context);
         self::render_watermark($pdf, $context);
 
-        // 1.2 Renderizar Logos
+        // Render logos.
         self::render_logos($pdf, $context);
 
         $pdf->SetTextColor(0, 45, 85);
@@ -208,7 +208,7 @@ class pdf_generator {
         $verify_url = $clean_base . '/mod/piquetcert/verify.php?code=' . $issue->code;
         self::render_qrcode($pdf, $issue->code, $verify_url);
 
-        // 2.2 Caixas Institucionais da Coluna Esquerda
+        // Left-column institutional boxes.
         self::render_left_boxes($pdf, $piquetcert, $issue, $course, $totalhours, $context, $student_rec, $transcript);
 
         self::render_student_box($pdf, $student);
@@ -286,7 +286,7 @@ class pdf_generator {
             }
             send_stored_file($stored, 0, 0, $output_mode === 'D', ['cacheability' => 'private']);
         }
-        $filename = 'Certificado_' . clean_filename($student->fullname) . '.pdf';
+        $filename = get_string('certificatefilenameprefix', 'mod_piquetcert') . clean_filename($student->fullname) . '.pdf';
         if ($output_mode === 'S') {
             return $pdf->Output($filename, 'S'); // Return PDF bytes for ZIP packaging.
         } else {
@@ -514,7 +514,7 @@ class pdf_generator {
             'module_height' => 1,
         ];
 
-        // QR Code de 22mm x 22mm no topo direito
+        // 22mm x 22mm QR code in the top-right corner.
         $pdf->write2DBarcode($url, 'QRCODE,H', 260, 10, 22, 22, $style, 'N');
 
         $pdf->SetFont('helvetica', '', 5.5);

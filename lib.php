@@ -291,26 +291,48 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
     if ($piquetcert->source_mode === 'selected' || (!empty($selected_ids) && $piquetcert->source_mode === 'category')) {
         if (!empty($selected_ids)) {
             [$insql, $params] = $DB->get_in_or_equal($selected_ids);
-            $courses_to_process = $DB->get_records_select('course', "id $insql", $params, 'sortorder ASC, fullname ASC');
+            $rs = $DB->get_recordset_select(
+                'course',
+                "id $insql",
+                $params,
+                'sortorder ASC, fullname ASC',
+                'id, fullname, shortname, category, sortorder, visible'
+            );
+            try {
+                foreach ($rs as $c) {
+                    $courses_to_process[(int)$c->id] = $c;
+                }
+            } finally {
+                $rs->close();
+            }
         }
     } else if ($piquetcert->source_mode === 'category' && !empty($piquetcert->categoryid)) {
-        $all_cat_courses = $DB->get_records('course', ['category' => $piquetcert->categoryid], 'sortorder ASC, fullname ASC');
-        foreach ($all_cat_courses as $c) {
-            if ($c->id == SITEID) {
-                continue;
-            }
+        $rs = $DB->get_recordset(
+            'course',
+            ['category' => $piquetcert->categoryid],
+            'sortorder ASC, fullname ASC',
+            'id, fullname, shortname, category, sortorder, visible'
+        );
+        try {
+            foreach ($rs as $c) {
+                if ($c->id == SITEID) {
+                    continue;
+                }
 
-            $cname_lower = \core_text::strtolower($c->fullname);
-            $ignore = false;
-            foreach ($keywords as $kw) {
-                if ($kw !== '' && \core_text::strpos($cname_lower, $kw) !== false) {
-                    $ignore = true;
-                    break;
+                $cname_lower = \core_text::strtolower($c->fullname);
+                $ignore = false;
+                foreach ($keywords as $kw) {
+                    if ($kw !== '' && \core_text::strpos($cname_lower, $kw) !== false) {
+                        $ignore = true;
+                        break;
+                    }
+                }
+                if (!$ignore) {
+                    $courses_to_process[$c->id] = $c;
                 }
             }
-            if (!$ignore) {
-                $courses_to_process[$c->id] = $c;
-            }
+        } finally {
+            $rs->close();
         }
     }
 
@@ -327,19 +349,29 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
         $cinparams['itemtype'] = 'course';
         $gradeitembycourse = [];
         $gids = [];
-        foreach ($DB->get_records_select('grade_items', "courseid $cinsql AND itemtype = :itemtype", $cinparams, 'id ASC') as $gi) {
-            if (!isset($gradeitembycourse[(int)$gi->courseid])) {
-                $gradeitembycourse[(int)$gi->courseid] = $gi;
-                $gids[] = (int)$gi->id;
+        $girs = $DB->get_recordset_select('grade_items', "courseid $cinsql AND itemtype = :itemtype", $cinparams, 'id ASC');
+        try {
+            foreach ($girs as $gi) {
+                if (!isset($gradeitembycourse[(int)$gi->courseid])) {
+                    $gradeitembycourse[(int)$gi->courseid] = $gi;
+                    $gids[] = (int)$gi->id;
+                }
             }
+        } finally {
+            $girs->close();
         }
 
         $gradesbyitem = [];
         if ($gids) {
             [$ginsql, $ginparams] = $DB->get_in_or_equal($gids, SQL_PARAMS_NAMED);
             $ginparams['userid'] = $userid;
-            foreach ($DB->get_records_select('grade_grades', "itemid $ginsql AND userid = :userid", $ginparams) as $gg) {
-                $gradesbyitem[(int)$gg->itemid] = $gg;
+            $ggrs = $DB->get_recordset_select('grade_grades', "itemid $ginsql AND userid = :userid", $ginparams);
+            try {
+                foreach ($ggrs as $gg) {
+                    $gradesbyitem[(int)$gg->itemid] = $gg;
+                }
+            } finally {
+                $ggrs->close();
             }
         }
 
@@ -391,8 +423,13 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
             [$ginsql, $ginparams] = $DB->get_in_or_equal(array_keys($gradeitems), SQL_PARAMS_NAMED);
             $ginparams['userid'] = $userid;
             $gradesbyitem = [];
-            foreach ($DB->get_records_select('grade_grades', "itemid $ginsql AND userid = :userid", $ginparams) as $gg) {
-                $gradesbyitem[(int)$gg->itemid] = $gg;
+            $ggrs = $DB->get_recordset_select('grade_grades', "itemid $ginsql AND userid = :userid", $ginparams);
+            try {
+                foreach ($ggrs as $gg) {
+                    $gradesbyitem[(int)$gg->itemid] = $gg;
+                }
+            } finally {
+                $ggrs->close();
             }
 
             $tccids = [];
@@ -401,7 +438,9 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
                     $tccids[] = (int)$gi->iteminstance;
                 }
             }
-            $tccactivities = $tccids ? $DB->get_records_list('lumen10tcc', 'id', array_values(array_unique($tccids))) : [];
+            $tccactivities = ($tccids && class_exists('\\mod_lumen10tcc\\config') && $DB->get_manager()->table_exists('lumen10tcc'))
+                ? $DB->get_records_list('lumen10tcc', 'id', array_values(array_unique($tccids)))
+                : [];
 
             foreach ($gradeitems as $gi) {
                 $itemname = $gi->itemname;
@@ -414,7 +453,7 @@ function piquetcert_get_student_transcript($piquetcert, $courseid, $userid, ?int
                 $finalgrade = \mod_piquetcert\academic::format($gradevalue);
 
                 $ch = 0; // A course workload cannot be distributed across unrelated activities.
-                if ($gi->itemmodule === 'lumen10tcc') {
+                if ($gi->itemmodule === 'lumen10tcc' && class_exists('\\mod_lumen10tcc\\config')) {
                     $activity = $tccactivities[(int)$gi->iteminstance] ?? null;
                     $config = $activity ? \mod_lumen10tcc\config::decode($activity->config) : [];
                     $ch = (float)($config['workloadhours'] ?? 0);

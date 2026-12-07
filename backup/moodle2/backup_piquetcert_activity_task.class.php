@@ -34,7 +34,7 @@ class backup_piquetcert_activity_task extends backup_activity_task {
     }
 
     /**
-     * Define as etapas particulares para o backup da atividade.
+     * Define activity-specific backup steps.
      */
     protected function define_my_steps() {
         $this->add_step(new backup_piquetcert_activity_structure_step('piquetcert_structure', 'piquetcert.xml'));

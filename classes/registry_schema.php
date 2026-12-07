@@ -97,7 +97,7 @@ final class registry_schema {
                 $key = $metadata['registrationkey'] ?? null;
                 if ($key === null && !$request->registeredat && !in_array($request->status, ['registered', 'issued'], true)) {
                     if ($hasfield && $request->registrationkey !== null) {
-                        throw new \upgrade_exception('mod_piquetcert', 2026103100, 'Unexpected registration reservation; review required.');
+                        throw new \upgrade_exception('mod_piquetcert', 2026103100, get_string('upgraderegistrationunexpected', 'mod_piquetcert'));
                     }
                     continue;
                 }
@@ -105,7 +105,7 @@ final class registry_schema {
                     !is_string($key) || !preg_match('/^[a-f0-9]{64}$/D', $key) || isset($seen[$key]) ||
                         ($hasfield && $request->registrationkey !== null && $request->registrationkey !== $key)
                 ) {
-                    throw new \upgrade_exception('mod_piquetcert', 2026103100, 'Invalid or duplicate registration reservation; review required.');
+                    throw new \upgrade_exception('mod_piquetcert', 2026103100, get_string('upgraderegistrationduplicate', 'mod_piquetcert'));
                 }
                 $seen[$key] = true;
                 $keys[(int)$request->id] = $key;

@@ -108,4 +108,55 @@ final class review_test extends \advanced_testcase {
         }
         force_current_language(null);
     }
+
+    public function test_category_transcript_streams_via_recordset_and_filters_excluded_courses(): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/piquetcert/lib.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $category = $this->getDataGenerator()->create_category(['name' => 'Pos-Graduacao QA']);
+        $module1 = $this->getDataGenerator()->create_course([
+            'category' => $category->id, 'fullname' => 'Arquitetura de Sistemas 40h',
+        ]);
+        $module2 = $this->getDataGenerator()->create_course([
+            'category' => $category->id, 'fullname' => 'Seguranca Aplicada 20h',
+        ]);
+        $excluded = $this->getDataGenerator()->create_course([
+            'category' => $category->id, 'fullname' => 'Secretaria Academica',
+        ]);
+        $DB->set_field('course', 'sortorder', 101, ['id' => $module1->id]);
+        $DB->set_field('course', 'sortorder', 102, ['id' => $module2->id]);
+        $DB->set_field('course', 'sortorder', 103, ['id' => $excluded->id]);
+        $student = $this->getDataGenerator()->create_user();
+        foreach ([$module1, $module2, $excluded] as $c) {
+            $this->getDataGenerator()->enrol_user($student->id, $c->id, 'student');
+        }
+        $certificate = $this->getDataGenerator()->create_module('piquetcert', [
+            'course' => $module1->id,
+            'source_mode' => 'category',
+            'categoryid' => $category->id,
+            'exclude_keywords' => 'secretaria, suporte',
+        ]);
+        $transcript = piquetcert_get_student_transcript($certificate, $module1->id, $student->id);
+        $names = array_map(static fn($i) => $i->name, $transcript['items']);
+        $this->assertSame(['Arquitetura de Sistemas 40h', 'Seguranca Aplicada 20h'], $names);
+        $this->assertEquals(60.0, (float)$transcript['total_ch']);
+    }
+
+    public function test_missing_optional_prontuario_integration_is_cleanly_refused(): void {
+        [$course, , $certificate] = $this->fixture();
+        $this->setAdminUser();
+        if (class_exists('\\local_lumen10_prontuario\\document_types')) {
+            $this->assertNotEmpty(get_string('policyprontuariomissing', 'mod_piquetcert'));
+            $this->assertNotEmpty(get_string('policytccmissing', 'mod_piquetcert'));
+            return;
+        }
+        $this->denied(fn() => certification_policy::save($certificate, [
+            'enabled' => 1,
+            'courses' => [$course->id],
+            'documentsrequired' => 1,
+            'documentcategories' => [$course->category],
+            'reason' => 'Synthetic policy check without optional prontuario integration.',
+        ]), 'policyprontuariomissing');
+    }
 }

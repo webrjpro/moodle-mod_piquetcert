@@ -76,7 +76,7 @@ class mod_piquetcert_mod_form extends moodleform_mod {
         }
 
         // Exclude hidden courses unless the current user can view them.
-        $allcourses = $DB->get_records_sql("
+        $allcourses = $DB->get_recordset_sql("
             SELECT c.id, c.fullname, c.category, c.visible, cat.name as categoryname
             FROM {course} c
             LEFT JOIN {course_categories} cat ON cat.id = c.category
@@ -85,16 +85,20 @@ class mod_piquetcert_mod_form extends moodleform_mod {
         ", [SITEID]);
 
         $course_options = [];
-        foreach ($allcourses as $c) {
-            $cid = (int)$c->id;
-            if (
-                empty($c->visible) && !in_array($cid, $existingselected, true) &&
-                    !has_capability('moodle/course:viewhiddencourses', context_course::instance($cid))
-            ) {
-                continue;
+        try {
+            foreach ($allcourses as $c) {
+                $cid = (int)$c->id;
+                if (
+                    empty($c->visible) && !in_array($cid, $existingselected, true) &&
+                        !has_capability('moodle/course:viewhiddencourses', context_course::instance($cid))
+                ) {
+                    continue;
+                }
+                $catname = $categories[$c->category] ?? (!empty($c->categoryname) ? $c->categoryname : get_string('nocategory', 'mod_piquetcert'));
+                $course_options[$cid] = "[{$catname}] " . format_string($c->fullname);
             }
-            $catname = $categories[$c->category] ?? (!empty($c->categoryname) ? $c->categoryname : get_string('nocategory', 'mod_piquetcert'));
-            $course_options[$cid] = "[{$catname}] " . format_string($c->fullname);
+        } finally {
+            $allcourses->close();
         }
 
         $mform->addElement('autocomplete', 'selected_courses', get_string('selected_courses', 'mod_piquetcert'), $course_options, [
@@ -110,7 +114,7 @@ class mod_piquetcert_mod_form extends moodleform_mod {
         $mform->addHelpButton('exclude_keywords', 'exclude_keywords', 'mod_piquetcert');
         $mform->hideIf('exclude_keywords', 'source_mode', 'eq', 'course');
 
-        // 3. IDENTIDADE VISUAL & AS 5 MOLDURAS
+        // Visual identity and built-in frames.
 
         $mform->addElement('header', 'visual_identity', get_string('visual_identity', 'mod_piquetcert'));
 
@@ -158,7 +162,7 @@ class mod_piquetcert_mod_form extends moodleform_mod {
 
         $mform->addElement('text', 'institution_name', get_string('institution_name', 'mod_piquetcert'), ['size' => '64']);
         $mform->setType('institution_name', PARAM_TEXT);
-        $mform->setDefault('institution_name', 'Plataforma Lumen10 Tecnoeducacional');
+        $mform->setDefault('institution_name', get_string('institutionnamedefault', 'mod_piquetcert'));
 
         $mform->addElement('text', 'institution_sub', get_string('institution_sub', 'mod_piquetcert'), ['size' => '64']);
         $mform->setType('institution_sub', PARAM_TEXT);
@@ -177,11 +181,11 @@ class mod_piquetcert_mod_form extends moodleform_mod {
 
         $mform->addElement('text', 'city', get_string('city', 'mod_piquetcert'), ['size' => '32']);
         $mform->setType('city', PARAM_TEXT);
-        $mform->setDefault('city', 'Rio de Janeiro');
+        $mform->setDefault('city', get_string('citydefault', 'mod_piquetcert'));
 
         $mform->addElement('text', 'director_name', get_string('director_name', 'mod_piquetcert'), ['size' => '64']);
         $mform->setType('director_name', PARAM_TEXT);
-        $mform->setDefault('director_name', 'Carlos Antonio de Oliveira Piquet');
+        $mform->setDefault('director_name', get_string('directornamedefault', 'mod_piquetcert'));
 
         $mform->addElement('text', 'director_role', get_string('director_role', 'mod_piquetcert'), ['size' => '64']);
         $mform->setType('director_role', PARAM_TEXT);

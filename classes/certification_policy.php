@@ -213,7 +213,13 @@ final class certification_policy {
                         throw new \moodle_exception('policynosessions', 'mod_piquetcert');
                     }
                 }
+                if ($key === 'tcccms' && (!class_exists('\\mod_lumen10tcc\\groups') || !class_exists('\\mod_lumen10tcc\\documents'))) {
+                    throw new \moodle_exception('policytccmissing', 'mod_piquetcert');
+                }
                 if ($key === 'documentcms') {
+                    if (!class_exists('\\local_lumen10_prontuario\\document_types')) {
+                        throw new \moodle_exception('policyprontuariomissing', 'mod_piquetcert');
+                    }
                     $p['baseline']['documents']['cm:' . $id] = self::mandatory_documents(
                         \local_lumen10_prontuario\document_types::activity((int)$cm->instance)
                     );
@@ -225,7 +231,10 @@ final class certification_policy {
             $categories[] = (int)$DB->get_field('course', 'category', ['id' => $id]);
         }
         foreach ($p['documentcategories'] as $id) {
-            if (!in_array($id, $categories, true) || !class_exists('\\local_lumen10_prontuario\\document_types')) {
+            if (!class_exists('\\local_lumen10_prontuario\\document_types')) {
+                throw new \moodle_exception('policyprontuariomissing', 'mod_piquetcert');
+            }
+            if (!in_array($id, $categories, true)) {
                 throw new \moodle_exception('policysources', 'mod_piquetcert');
             }
             $p['baseline']['documents']['category:' . $id] = self::mandatory_documents(
@@ -389,42 +398,45 @@ final class certification_policy {
     }
     private static function tcc(array $p, int $userid): array {
         global $DB;
-        $passed = !empty($p['tcccms']) && class_exists('\\mod_lumen10tcc\\groups');
+        $hasintegration = class_exists('\\mod_lumen10tcc\\groups') && class_exists('\\mod_lumen10tcc\\documents');
+        $passed = !empty($p['tcccms']) && $hasintegration;
         $values = [];
-        foreach ($p['tcccms'] as $id) {
-            $cm = self::module($id, 'lumen10tcc', $userid, $p['courses']);
-            if (!$cm) {
-                $passed = false;
-                continue;
+        if ($hasintegration) {
+            foreach ($p['tcccms'] as $id) {
+                $cm = self::module($id, 'lumen10tcc', $userid, $p['courses']);
+                if (!$cm) {
+                    $passed = false;
+                    continue;
+                }
+                $projects = \mod_lumen10tcc\groups::projects((int)$cm->instance, $userid);
+                if (count($projects) !== 1) {
+                    $passed = false;
+                    continue;
+                }
+                $project = $DB->get_record('lumen10tcc_project', ['id' => reset($projects), 'tccid' => $cm->instance]);
+                $version = $project ? $DB->get_record('lumen10tcc_version', ['id' => $project->finalversionid, 'projectid' => $project->id]) : false;
+                if (
+                    !$project || !in_array($project->status, ['completed', 'archived'], true) ||
+                        !in_array($project->result, ['passed', 'corrections'], true) ||
+                        $project->finalgrade === null || $project->finalgrade < $p['tccminimum'] || $project->finalgrade > 10 ||
+                        !$version || $version->status !== 'approved' || !$version->frozen ||
+                        $DB->record_exists_select('lumen10tcc_correction', 'projectid=? AND approvedby=0', [$project->id])
+                ) {
+                    $passed = false;
+                    continue;
+                }
+                try {
+                    $file = \mod_lumen10tcc\documents::file($version);
+                } catch (\moodle_exception $e) {
+                    $passed = false;
+                    continue;
+                }
+                if (!$file || $file->get_filesize() < 1) {
+                    $passed = false;
+                    continue;
+                }
+                $values[] = (float)$project->finalgrade;
             }
-            $projects = \mod_lumen10tcc\groups::projects((int)$cm->instance, $userid);
-            if (count($projects) !== 1) {
-                $passed = false;
-                continue;
-            }
-            $project = $DB->get_record('lumen10tcc_project', ['id' => reset($projects), 'tccid' => $cm->instance]);
-            $version = $project ? $DB->get_record('lumen10tcc_version', ['id' => $project->finalversionid, 'projectid' => $project->id]) : false;
-            if (
-                !$project || !in_array($project->status, ['completed', 'archived'], true) ||
-                    !in_array($project->result, ['passed', 'corrections'], true) ||
-                    $project->finalgrade === null || $project->finalgrade < $p['tccminimum'] || $project->finalgrade > 10 ||
-                    !$version || $version->status !== 'approved' || !$version->frozen ||
-                    $DB->record_exists_select('lumen10tcc_correction', 'projectid=? AND approvedby=0', [$project->id])
-            ) {
-                $passed = false;
-                continue;
-            }
-            try {
-                $file = \mod_lumen10tcc\documents::file($version);
-            } catch (\moodle_exception $e) {
-                $passed = false;
-                continue;
-            }
-            if (!$file || $file->get_filesize() < 1) {
-                $passed = false;
-                continue;
-            }
-            $values[] = (float)$project->finalgrade;
         }
         $mean = $values ? array_sum($values) / count($values) : null;
         return [self::check(
@@ -508,7 +520,10 @@ final class certification_policy {
         $checks = [];
         $sources = [];
         foreach ($p['documentcategories'] as $id) {
-            if (!class_exists('\\local_lumen10_prontuario\\document_types')) {
+            if (
+                !class_exists('\\local_lumen10_prontuario\\document_types') ||
+                !is_readable($CFG->dirroot . '/local/lumen10_prontuario/lib.php')
+            ) {
                 $sources[] = null;
                 continue;
             }
@@ -519,7 +534,10 @@ final class certification_policy {
         }
         foreach ($p['documentcms'] as $id) {
             $cm = self::module($id, 'lumen10prontuario', $userid, $p['courses']);
-            if (!$cm) {
+            if (
+                !$cm || !class_exists('\\local_lumen10_prontuario\\document_types') ||
+                !is_readable($CFG->dirroot . '/mod/lumen10prontuario/lib.php')
+            ) {
                 $sources[] = null;
                 continue;
             }
@@ -548,7 +566,13 @@ final class certification_policy {
                         $valid = false;
                     }
                 }
-                $folders = ($prefix . '_get_pastas')((int)$process->id);
+                $foldersfn = $prefix . '_get_pastas';
+                if (!function_exists($foldersfn)) {
+                    $valid = false;
+                    $folders = [];
+                } else {
+                    $folders = $foldersfn((int)$process->id);
+                }
                 $currenttypes = [];
                 foreach ($folders as $folderkey => $folder) {
                     $currenttypes[$folderkey] = $folder['tipos_permitidos'];

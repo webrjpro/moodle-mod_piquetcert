@@ -31,7 +31,7 @@ require_login(get_course($cm->course), false, $cm);
 S::require_manager($certificate);
 $action = optional_param('action', 'policy', PARAM_ALPHA);
 if (!in_array($action, ['policy', 'hold', 'release'], true)) {
-    throw new invalid_parameter_exception('Unknown security action');
+    throw new invalid_parameter_exception(get_string('unknownsecurityaction', 'mod_piquetcert'));
 }
 $target = optional_param('target', 0, PARAM_INT);
 $holdid = optional_param('holdid', 0, PARAM_INT);
@@ -48,26 +48,50 @@ header('X-Robots-Tag: noindex, nofollow');
 if ($action === 'policy') {
     $options = ['courses' => [], 'tcccms' => [], 'attendancecms' => [], 'documentcms' => [], 'documentcategories' => []];
     $allcategories = $DB->get_records_menu('course_categories', null, '', 'id, name');
-    foreach ($DB->get_records_select('course', 'id<>?', [SITEID], 'fullname') as $course) {
-        if (has_capability('moodle/course:manageactivities', context_course::instance($course->id))) {
-            $options['courses'][$course->id] = $course->fullname;
-            if (class_exists('\\local_lumen10_prontuario\\document_types') && isset($allcategories[$course->category])) {
-                $options['documentcategories'][$course->category] = $allcategories[$course->category];
+    $coursers = $DB->get_recordset_select('course', 'id<>?', [SITEID], 'fullname', 'id, fullname, category');
+    try {
+        foreach ($coursers as $course) {
+            if (has_capability('moodle/course:manageactivities', context_course::instance($course->id))) {
+                $options['courses'][$course->id] = $course->fullname;
+                if (class_exists('\\local_lumen10_prontuario\\document_types') && isset($allcategories[$course->category])) {
+                    $options['documentcategories'][$course->category] = $allcategories[$course->category];
+                }
             }
         }
+    } finally {
+        $coursers->close();
     }
     if ($options['courses']) {
         [$in, $params] = $DB->get_in_or_equal(array_keys($options['courses']));
-        $modules = $DB->get_records_sql("SELECT cm.*,m.name AS modname FROM {course_modules} cm JOIN {modules} m ON m.id=cm.module WHERE cm.course $in AND cm.deletioninprogress=0 AND m.name IN ('lumen10tcc','attendance','aulaonline','lumen10prontuario')", $params);
+        $modules = [];
         $idsbymod = [];
-        foreach ($modules as $source) {
-            $idsbymod[$source->modname][] = (int)$source->instance;
+        $modrs = $DB->get_recordset_sql(
+            "SELECT cm.id, cm.course, cm.instance, m.name AS modname
+               FROM {course_modules} cm
+               JOIN {modules} m ON m.id=cm.module
+              WHERE cm.course $in AND cm.deletioninprogress=0
+                AND m.name IN ('lumen10tcc','attendance','aulaonline','lumen10prontuario')",
+            $params
+        );
+        try {
+            foreach ($modrs as $source) {
+                $modules[] = $source;
+                $idsbymod[$source->modname][] = (int)$source->instance;
+            }
+        } finally {
+            $modrs->close();
         }
         $namesbymod = [];
         foreach ($idsbymod as $modname => $instanceids) {
             $namesbymod[$modname] = $DB->get_records_list($modname, 'id', array_values(array_unique($instanceids)), '', 'id, name');
         }
         foreach ($modules as $source) {
+            if ($source->modname === 'lumen10prontuario' && !class_exists('\\local_lumen10_prontuario\\document_types')) {
+                continue;
+            }
+            if ($source->modname === 'lumen10tcc' && !class_exists('\\mod_lumen10tcc\\groups')) {
+                continue;
+            }
             $inst = $namesbymod[$source->modname][(int)$source->instance] ?? null;
             if (!$inst) {
                 continue;

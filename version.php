@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_piquetcert';
-$plugin->version = 2026120400;
+$plugin->version = 2026120700;
 $plugin->requires  = 2024100700;
 $plugin->supported = [405, 502];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '3.0.3';
+$plugin->release   = '3.0.4';

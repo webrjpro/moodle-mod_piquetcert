@@ -41,10 +41,10 @@ piquetcert_view($piquetcert, $course, $cm, $context);
 
 $is_teacher = has_capability('mod/piquetcert:manage', $context);
 
-// 1. Download do Certificado Individual do Aluno
+// Individual student certificate download.
 if ($action === 'download') {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new invalid_parameter_exception('Use the certificate issuance form');
+        throw new invalid_parameter_exception(get_string('useissuanceform', 'mod_piquetcert'));
     }
     require_sesskey();
     \mod_piquetcert\pdf_generator::generate($piquetcert, $course, $USER->id, 'D');
@@ -60,16 +60,16 @@ if ($action === 'viewuser' && $is_teacher) {
     require_sesskey();
     $target_uid = required_param('userid', PARAM_INT);
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' && !\mod_piquetcert\issuance::existing($piquetcert, $target_uid)) {
-        throw new invalid_parameter_exception('Use the certificate issuance form');
+        throw new invalid_parameter_exception(get_string('useissuanceform', 'mod_piquetcert'));
     }
     \mod_piquetcert\pdf_generator::generate($piquetcert, $course, $target_uid, 'I');
     exit();
 }
 
-// 4. Download em Lote em Arquivo .ZIP
+// Batch certificate download as a ZIP archive.
 if ($action === 'bulk_zip' && $is_teacher) {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new invalid_parameter_exception('Use the certificate issuance form');
+        throw new invalid_parameter_exception(get_string('useissuanceform', 'mod_piquetcert'));
     }
     require_sesskey();
     $single_user = optional_param('single_user', 0, PARAM_INT);
@@ -79,9 +79,9 @@ if ($action === 'bulk_zip' && $is_teacher) {
     }
     $selected_users = optional_param_array('selected_users', [], PARAM_INT);
 
-    // The download-all action selects all eligible enrolled recipients.
+    // The download-all action selects eligible enrolled recipients up to the batch cap.
     if (optional_param('download_all', 0, PARAM_INT)) {
-        $enrolled = get_enrolled_users($context, 'mod/piquetcert:receiveissue');
+        $enrolled = get_enrolled_users($context, 'mod/piquetcert:receiveissue', 0, 'u.id', null, 0, 101);
         $selected_users = array_keys($enrolled);
     }
 

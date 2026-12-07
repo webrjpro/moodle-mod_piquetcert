@@ -147,13 +147,23 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
             $select .= ' AND userid ' . $insql;
             $params = array_merge($params, $inparams);
         }
-        foreach ($DB->get_records_select('piquetcert_issues', $select, $params) as $issue) {
-            if ($DB->record_exists('piquetcert_document', ['issueid' => $issue->id])) {
-                throw new \moodle_exception('retainedofficialrecords', 'mod_piquetcert');
+        $issuers = $DB->get_recordset_select('piquetcert_issues', $select, $params, 'id ASC', 'id');
+        try {
+            foreach ($issuers as $issue) {
+                if ($DB->record_exists('piquetcert_document', ['issueid' => $issue->id])) {
+                    throw new \moodle_exception('retainedofficialrecords', 'mod_piquetcert');
+                }
             }
+        } finally {
+            $issuers->close();
         }
-        foreach ($DB->get_records_select('piquetcert_issues', $select, $params) as $issue) {
-            get_file_storage()->delete_area_files($context->id, 'mod_piquetcert', 'issued', $issue->id);
+        $filers = $DB->get_recordset_select('piquetcert_issues', $select, $params, 'id ASC', 'id');
+        try {
+            foreach ($filers as $issue) {
+                get_file_storage()->delete_area_files($context->id, 'mod_piquetcert', 'issued', $issue->id);
+            }
+        } finally {
+            $filers->close();
         }
         $DB->delete_records_select('piquetcert_issues', $select, $params);
         $DB->delete_records_select('piquetcert_student_records', $select, $params);

@@ -1,6 +1,6 @@
 # Lumen10 Certificates (`mod_piquetcert`)
 
-Version **3.0.3** · build **2026120400** · Moodle **4.5–5.2**.
+Version **3.0.4** · build **2026120700** · Moodle **4.5–5.2**.
 
 Lumen10 Certificates is a Moodle activity for certificate generation, academic transcripts, institutional review and public verification of issued documents. English and Brazilian Portuguese are included.
 
@@ -51,7 +51,7 @@ See [CHANGES.md](CHANGES.md) for release details. Source: [moodle-mod_piquetcert
 
 ## Português brasileiro
 
-O **Lumen10 Certificados 3.0.3** é uma atividade de certificação, histórico escolar e registro institucional para Moodle 4.5–5.2. A licença é **GNU GPL v3 ou posterior**, preservando a autoria de Carlos Antonio de Oliveira Piquet.
+O **Lumen10 Certificados 3.0.4** é uma atividade de certificação, histórico escolar e registro institucional para Moodle 4.5–5.2. A licença é **GNU GPL v3 ou posterior**, preservando a autoria de Carlos Antonio de Oliveira Piquet.
 
 **Funciona com apenas o Moodle e este plugin.** Formações, autoridades, solicitações, emissão, PDFs, novas vias e verificação pública fazem parte do mesmo componente. TCC, Presença, Aula ao Vivo e Prontuário são integrações opcionais. Para uso independente, configure notas/conclusão do próprio Moodle e desative apenas os requisitos externos que a instituição não utilizar. Requisitos externos já aprovados não são removidos automaticamente.
 

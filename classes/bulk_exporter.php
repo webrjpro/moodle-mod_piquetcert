@@ -65,11 +65,11 @@ class bulk_exporter {
                     continue;
                 }
 
-                // Gerar o PDF deste aluno
+                // Generate the PDF for this student.
                 $pdf_content = pdf_generator::generate($piquetcert, $course, $uid, 'S');
 
                 $clean_name = clean_filename(fullname($user));
-                $pdf_filename = 'Certificado_' . $clean_name . '_' . $uid . '.pdf';
+                $pdf_filename = get_string('certificatefilenameprefix', 'mod_piquetcert') . $clean_name . '_' . $uid . '.pdf';
                 $pdf_path = $tempdir . '/' . $pdf_filename;
 
                 file_put_contents($pdf_path, $pdf_content);
@@ -80,10 +80,10 @@ class bulk_exporter {
                 throw new \moodle_exception('no_students_selected', 'mod_piquetcert');
             }
 
-            $zip_filename = 'Certificados_' . clean_filename($course->shortname) . '_' . date('Ymd_His') . '.zip';
+            $zip_filename = get_string('certificateszipprefix', 'mod_piquetcert') . clean_filename($course->shortname) . '_' . date('Ymd_His') . '.zip';
             $zip_path = $tempdir . '/' . $zip_filename;
 
-            // Empacotar com o zip_packer nativo do Moodle
+            // Package files using Moodle's native zip_packer.
             $packer = get_file_packer('application/zip');
             $packed = $packer->archive_to_pathname($files_to_zip, $zip_path);
 
@@ -96,7 +96,7 @@ class bulk_exporter {
             }
         }
 
-        // Revalidar bloqueios cautelares antes de entregar o pacote ZIP no navegador
+        // Revalidate precautionary security holds before streaming the ZIP archive.
         try {
             foreach ($userids as $uid) {
                 security::require_clear((int)$piquetcert->id, (int)$uid);

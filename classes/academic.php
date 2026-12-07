@@ -72,7 +72,7 @@ final class academic {
     public static function tcc(array $courseids, int $userid): array {
         global $DB;
         $result = ['title' => '', 'grade' => null, 'hours' => 0, 'bycourse' => []];
-        if (!$courseids || !class_exists('\\mod_lumen10tcc\\groups')) {
+        if (!$courseids || !class_exists('\\mod_lumen10tcc\\groups') || !class_exists('\\mod_lumen10tcc\\config')) {
             return $result;
         }
         [$sql, $params] = $DB->get_in_or_equal($courseids);

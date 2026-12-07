@@ -134,8 +134,9 @@ if ($action) {
     }
     if ($data = $form->get_data()) {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            throw new invalid_parameter_exception('POST required');
-        }require_sesskey();
+            throw new invalid_parameter_exception(get_string('postrequired', 'mod_piquetcert'));
+        }
+        require_sesskey();
         registry::reason($data->reason);
         switch ($action) {
             case 'setup':
@@ -329,14 +330,25 @@ if (!$form) {
     if ($p && registry::can($p, 'director')) {
         $data['showholds'] = true;
         $data['holds'] = [];
-        $holds = $DB->get_records_sql('SELECT h.* FROM {piquetcert_holds} h JOIN {piquetcert} c ON c.id=h.piquetcertid WHERE c.academicprogram=? AND h.active=1 ORDER BY h.id', [$p->id]);
-        foreach ($holds as $h) {
-            $holdcm = get_coursemodule_from_instance('piquetcert', $h->piquetcertid);
-            $data['holds'][] = ['target' => $h->userid ? get_string('studentnumber', 'mod_piquetcert', $h->userid) : get_string('entireprogram', 'mod_piquetcert'),
-                'reason' => $h->reason, 'url' => $holdcm ? (new moodle_url(
-                    '/mod/piquetcert/academic.php',
-                    ['id' => $holdcm->id, 'action' => 'release', 'holdid' => $h->id]
-                ))->out(false) : ''];
+        $holds = $DB->get_recordset_sql(
+            'SELECT h.id, h.piquetcertid, h.userid, h.reason
+               FROM {piquetcert_holds} h
+               JOIN {piquetcert} c ON c.id=h.piquetcertid
+              WHERE c.academicprogram=? AND h.active=1
+           ORDER BY h.id',
+            [$p->id]
+        );
+        try {
+            foreach ($holds as $h) {
+                $holdcm = get_coursemodule_from_instance('piquetcert', $h->piquetcertid);
+                $data['holds'][] = ['target' => $h->userid ? get_string('studentnumber', 'mod_piquetcert', $h->userid) : get_string('entireprogram', 'mod_piquetcert'),
+                    'reason' => $h->reason, 'url' => $holdcm ? (new moodle_url(
+                        '/mod/piquetcert/academic.php',
+                        ['id' => $holdcm->id, 'action' => 'release', 'holdid' => $h->id]
+                    ))->out(false) : ''];
+            }
+        } finally {
+            $holds->close();
         }
     }
     if ($p && registry::can($p, 'audit')) {
